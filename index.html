@@ -4,6 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>𓆤 DRGNFLEYE 𓆤</title>
+  <!-- link previews (iMessage, Slack, WhatsApp, LinkedIn, X…): the dragonfly on red -->
+  <meta name="description" content="DRGNFLEYE" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="DRGNFLEYE" />
+  <meta property="og:title" content="DRGNFLEYE" />
+  <meta property="og:url" content="https://drgnfleye.com/" />
+  <meta property="og:image" content="https://drgnfleye.com/og_drgnfleye.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="The DRGNFLEYE dragonfly on red" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="DRGNFLEYE" />
+  <meta name="twitter:image" content="https://drgnfleye.com/og_drgnfleye.jpg" />
   <!-- About page (v2) type, self-hosted: Anton (tall condensed) + Archivo variable (expanded widths) -->
   <link rel="preload" href="font_cereal_medium.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="font_cereal_bold.woff2" as="font" type="font/woff2" crossorigin />
@@ -2657,11 +2670,16 @@
     #pwgate .pw-msg { display: block; padding: 11px 22px 13px; font-size: 12px; color: #e10600; border-top: 1px solid rgba(255,255,255,.22); }
     #pwgate .pw-msg:empty { display: none; }
     #pwgate.shake .pw-card { animation: pwshake .35s; }
+    /* the About page film plays behind the card (whole-site gate only), dimmed so the card stays readable */
+    #pwgate .pw-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.5); z-index: 0; display: none; }
+    html.pw-locked #pwgate .pw-bg { display: block; }
+    #pwgate .pw-card { position: relative; z-index: 1; }
     @keyframes pwshake { 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-4px); } }
   </style>
 </head>
 <body>
   <div id="pwgate" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+    <video class="pw-bg" muted loop playsinline preload="none" poster="drgnflye_loop_01_poster.jpg" aria-hidden="true"></video>
     <form class="pw-card" id="pw-form" novalidate autocomplete="off">
       <div class="pw-head"><div class="pw-brand">DRGNFLEYE</div><button class="pw-x" type="button" aria-label="Close">✕</button></div>
       <h3 id="pw-title">Friends of the Fly.</h3>
@@ -2692,6 +2710,7 @@
           if (onOk) { var f = onOk; close(); f(); return; }             // archived project unlock
           try { localStorage.setItem('drg_pw', h); } catch (e) {}
           document.documentElement.classList.remove('pw-locked');
+          var bgv2 = gate.querySelector('.pw-bg'); if (bgv2) { bgv2.pause(); bgv2.removeAttribute('src'); bgv2.load(); }
           window.dispatchEvent(new Event('resize'));
         });
       });
@@ -2705,7 +2724,11 @@
         onOk = function () { try { sessionStorage.setItem('drg_arch', window.DRG_PW_HASH); } catch (e) {} done(); };
         gate.classList.add('open'); setTimeout(function () { input.focus(); }, 30);
       };
-      if (document.documentElement.classList.contains('pw-locked')) setTimeout(function () { input.focus(); }, 30);
+      if (document.documentElement.classList.contains('pw-locked')) {
+        setTimeout(function () { input.focus(); }, 30);
+        var bgv = gate.querySelector('.pw-bg');
+        if (bgv) { bgv.src = 'drgnflye_loop_01.mp4'; var pl = bgv.play(); if (pl && pl.catch) pl.catch(function () {}); }
+      }
     })();
   </script>
 
