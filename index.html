@@ -3218,8 +3218,8 @@
       let dfModel = null, overModel = false;
 
       // ── Drag to rotate
-      // Starting pose: head up, tail down, wings spread (rotX = -90°)
-      let isDragging = false, prevX = 0, prevY = 0, rotX = -Math.PI / 2, rotY = 0;
+      // Starting pose: face to the camera, looking straight at the visitor (a slight tip shows the body behind the head)
+      let isDragging = false, prevX = 0, prevY = 0, rotX = -0.08, rotY = 0;
       pivot.rotation.x = rotX;
       renderer.domElement.addEventListener('mousedown', e => { isDragging = true; rotY = pivot.rotation.y; spinVX = spinVY = 0; prevX = e.clientX; prevY = e.clientY; });
       renderer.domElement.addEventListener('touchstart', e => { isDragging = true; rotY = pivot.rotation.y; spinVX = spinVY = 0; prevX = e.touches[0].clientX; prevY = e.touches[0].clientY; });
@@ -3470,6 +3470,7 @@
             model.position.sub(centre.multiplyScalar(4.056 / maxDim));
             pivot.add(model);
             dfModel = model;
+            FOLLOW.last = performance.now() + 2000;   // phones: hold the face-on pose a few seconds before the slow turn
             makeGlass(model);   // prepares both looks and shows the one that matches the background
           },
           function(xhr) {
@@ -3489,10 +3490,12 @@
       document.head.appendChild(loaderScript);
 
 
-      // ── Cursor follow: while the cursor moves, the dragonfly stops spinning, turns its face to you and tips
-      //    its head toward the pointer (eyes on the cursor). Goes back to its slow spin when the cursor rests.
+      // ── Cursor follow: the dragonfly starts face-on, looking at the visitor, and its face follows the cursor
+      //    from there (computers). Dragging or swiping still turns it; it eases back to face you afterwards.
+      //    Phones (no cursor): face-on when the page opens, then the slow turn.
       const FOLLOW = { x: 0, y: 0, last: -1e9 };
-      const FRONT_X = -Math.PI / 2;                    // the starting pose: head up, facing the camera
+      const FRONT_X = -0.08;                           // the starting pose: face to the camera
+      const FINE_PTR = matchMedia('(hover: hover) and (pointer: fine)').matches;
       window.addEventListener('pointermove', e => {
         if (e.pointerType === 'touch') return;
         const r = wrapEl.getBoundingClientRect();
@@ -3502,9 +3505,9 @@
         FOLLOW.last = performance.now();
       }, { passive: true });
       function followStep(now) {
-        const active = now - FOLLOW.last < 2600 && !isDragging && Math.abs(spinVX) + Math.abs(spinVY) < 1e-3;
-        // head toward the cursor: lean sideways + turn the face a little, tip toward / away for up-down
-        const tz = active ? -FOLLOW.x * 0.55 : 0, ty = active ? FOLLOW.x * 0.5 : 0, tx = active ? -FOLLOW.y * 0.45 : 0;
+        const active = (FINE_PTR || now - FOLLOW.last < 2600) && !isDragging && Math.abs(spinVX) + Math.abs(spinVY) < 1e-3;
+        // face toward the cursor: turn left / right, tip up / down, with a slight head tilt
+        const tz = active ? -FOLLOW.x * 0.18 : 0, ty = active ? FOLLOW.x * 0.6 : 0, tx = active ? -FOLLOW.y * 0.45 : 0;
         aim.rotation.z += (tz - aim.rotation.z) * 0.07;
         aim.rotation.y += (ty - aim.rotation.y) * 0.07;
         aim.rotation.x += (tx - aim.rotation.x) * 0.07;
@@ -3638,7 +3641,7 @@
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
         let phase = 'quiet', start = 0, dur = 0, until = Q.has('gxquiet') || reduced ? Infinity : performance.now() + (demo ? 600 : 4000 + R() * 3000);
         let peak = 1, flick = 1, nextRoll = 0, microUntil = 0, env = 0, hudEnd = 0;
-        const LOOKS = [[0, .17], [1, .18], [2, .16], [3, .2], [4, .14], [5, .08], [-1, .07]];   // -1 = a clean beat
+        const LOOKS = [[0, .2], [1, .2], [2, .17], [3, .21], [4, .15], [-1, .07]];   // -1 = a clean beat (the white-box panel look is retired)
         const TINTS = [[.05, .6, 1], [1, .06, .05], [.1, 1, .16]];                              // cyan, red, green
         let cutMode = -1, shortNext = false, instant = false, firstHard = false, boxes = [];
         const pickLook = () => { let r = R(); for (const [m, w] of LOOKS) { if ((r -= w) <= 0) return m; } return 1; };
@@ -3809,7 +3812,7 @@
             if (!anchors.length || now > nextRoll + 2000) pickAnchors();
             phase = force > 0 ? 'burst' : 'quiet'; env = force;
             if (now >= nextRoll) { nextRoll = now + 90; U.seed.value = R() * 97; }
-            if (now >= (F.fcut || 0)) { F.fcut = now + 400; cut(); if (Q.has('gxmode')) cutMode = +Q.get('gxmode'); }
+            if (now >= (F.fcut || 0)) { F.fcut = now + 400; cut(); if (Q.has('gxmode')) cutMode = Math.min(4, +Q.get('gxmode')); }
             U.mode.value = Math.max(0, cutMode); U.amt.value = cutMode <= 0 ? force : 0;
             return force > 0 ? 1 : 0;
           }
