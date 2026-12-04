@@ -3506,11 +3506,14 @@
       }, { passive: true });
       function followStep(now) {
         const active = (FINE_PTR || now - FOLLOW.last < 2600) && !isDragging && Math.abs(spinVX) + Math.abs(spinVY) < 1e-3;
-        // face toward the cursor: turn left / right, tip up / down, with a slight head tilt
-        const tz = active ? -FOLLOW.x * 0.18 : 0, ty = active ? FOLLOW.x * 0.6 : 0, tx = active ? -FOLLOW.y * 0.45 : 0;
-        aim.rotation.z += (tz - aim.rotation.z) * 0.07;
-        aim.rotation.y += (ty - aim.rotation.y) * 0.07;
-        aim.rotation.x += (tx - aim.rotation.x) * 0.07;
+        // face toward the cursor, dramatically: up to ~80° left / right and ~75° up / down, so cursor high shows
+        // the underside, cursor low shows the back, far left / right turns it nearly side-on. Eased curve: the
+        // turn builds quickly away from the centre.
+        const ex = Math.sign(FOLLOW.x) * Math.pow(Math.abs(FOLLOW.x), 0.8), ey = Math.sign(FOLLOW.y) * Math.pow(Math.abs(FOLLOW.y), 0.8);
+        const tz = active ? -ex * 0.3 : 0, ty = active ? ex * 1.4 : 0, tx = active ? -ey * 1.3 : 0;
+        aim.rotation.z += (tz - aim.rotation.z) * 0.06;
+        aim.rotation.y += (ty - aim.rotation.y) * 0.06;
+        aim.rotation.x += (tx - aim.rotation.x) * 0.06;
         if (active) {
           // face the camera: ease the spin to the nearest front-facing turn, and the tilt back to the start pose
           const TAU = Math.PI * 2, front = Math.round(pivot.rotation.y / TAU) * TAU;
