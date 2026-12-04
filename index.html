@@ -7593,25 +7593,59 @@
     };
     const nav = document.getElementById('side-nav');
     let cur = null, raf = 0, t0 = 0;
+    // the pointer: where it is now, and a short trail so we know which way it came in from
+    const M = { x: -1, y: -1 }, trail = [];
+    addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      M.x = e.clientX; M.y = e.clientY; const t = performance.now();
+      trail.push({ x: M.x, y: M.y, t }); while (trail.length && t - trail[0].t > 160) trail.shift();
+    }, { passive: true, capture: true });
+    const clamp = (v, a) => Math.max(-a, Math.min(a, v));
     function place() {
       if (!cur) return;
       const r = cur.el.getBoundingClientRect();
       if (!r.width || getComputedStyle(cur.el).opacity < .1) { hide(); return; }
-      const k = Math.min(1, (performance.now() - t0) / 140), pad = 7 + (1 - k) * 14;   // brackets snap in
-      const x0 = r.left - pad, y0 = r.top - pad, w = r.width + pad * 2, h = r.height + pad * 2;
-      Object.assign(hb.style, { left: x0 + 'px', top: y0 + 'px', width: w + 'px', height: h + 'px' });
-      // the label leans toward the middle of the screen so it never runs off an edge
+      const now = performance.now(), k = Math.min(1, (now - t0) / 160), e = 1 - Math.pow(1 - k, 3);
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      const sx = cx < innerWidth / 2 ? 1 : -1, sy = cy < innerHeight / 2 ? 1 : -1;
-      const ax = sx > 0 ? x0 + w : x0, ay = sy > 0 ? y0 + h : y0;
-      const lx = ax + sx * 22, ly = ay + sy * 22;
+      // drift with the cursor while hovering: the box a little, the label more (parallax)
+      const tx = M.x < 0 ? 0 : M.x - cx, ty = M.y < 0 ? 0 : M.y - cy;
+      cur.bx += (clamp(tx * .12, 7) - cur.bx) * .2; cur.by += (clamp(ty * .12, 5) - cur.by) * .2;
+      cur.lx += (clamp(tx * .3, 18) - cur.lx) * .14; cur.ly += (clamp(ty * .3, 12) - cur.ly) * .14;
+      // brackets fly in from the side the cursor arrived from, and snap tight
+      const pad = 7 + (1 - e) * 12, fx = -cur.vx * 26 * (1 - e), fy = -cur.vy * 26 * (1 - e);
+      const x0 = r.left - pad + cur.bx + fx, y0 = r.top - pad + cur.by + fy, w = r.width + pad * 2, h = r.height + pad * 2;
+      Object.assign(hb.style, { left: x0 + 'px', top: y0 + 'px', width: w + 'px', height: h + 'px' });
+      // the label opens on the side the cursor came from (flipped if that would run off screen); the leader grows out
+      const sx = cur.sx, sy = cur.sy;
+      const ax = sx > 0 ? x0 + w : x0, ay = sy > 0 ? y0 + h : y0, L = 22 * e;
+      const lx = ax + sx * L + cur.lx * e, ly = ay + sy * L + cur.ly * e;
       ln.setAttribute('x1', ax); ln.setAttribute('y1', ay); ln.setAttribute('x2', lx); ln.setAttribute('y2', ly);
       H.classList.toggle('r', sx < 0);
       const lw = ht.offsetWidth, lh = ht.offsetHeight;
       ht.style.left = (sx > 0 ? lx + 4 : lx - 4 - lw) + 'px';
       ht.style.top = (sy > 0 ? ly - 2 : ly - lh + 2) + 'px';
-      tc.textContent = 'X0 ' + Math.round(cx) + '  Y0 ' + Math.round(cy);
+      ht.style.opacity = Math.min(1, k * 1.6);
+      tc.textContent = 'X0 ' + Math.round(M.x < 0 ? cx : M.x) + '  Y0 ' + Math.round(M.y < 0 ? cy : M.y);   // live cursor read-out
       raf = requestAnimationFrame(place);
+    }
+    // which way did the cursor come in? → unit vector of travel, and the label side (the side it came from)
+    function arrival(r) {
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let vx = 0, vy = 0;
+      if (trail.length > 1) { vx = trail[trail.length - 1].x - trail[0].x; vy = trail[trail.length - 1].y - trail[0].y; }
+      if (Math.hypot(vx, vy) < 3) { vx = cx - M.x; vy = cy - M.y; }            // barely moving: use where it sits on the button
+      const m = Math.hypot(vx, vy) || 1; vx /= m; vy /= m;
+      const inward = (c, size) => c < size / 2 ? 1 : -1;
+      let sx, sy;
+      if (Math.abs(vx) >= Math.abs(vy)) { sx = vx > 0 ? -1 : 1; sy = Math.abs(vy) > .25 ? (vy > 0 ? -1 : 1) : inward(cy, innerHeight); }
+      else { sy = vy > 0 ? -1 : 1; sx = Math.abs(vx) > .25 ? (vx > 0 ? -1 : 1) : inward(cx, innerWidth); }
+      // keep the label on screen: flip a side that would run off the edge
+      const lw = Math.max(ht.offsetWidth, 180), lh = Math.max(ht.offsetHeight, 44);
+      if (sx > 0 && r.right + 40 + lw > innerWidth - 6) sx = -1;
+      if (sx < 0 && r.left - 40 - lw < 6) sx = 1;
+      if (sy > 0 && r.bottom + 36 + lh > innerHeight - 6) sy = -1;
+      if (sy < 0 && r.top - 36 - lh < 6) sy = 1;
+      return { vx, vy, sx, sy };
     }
     let gen = 0;
     function typeOn(el, text, delay) {   // the tag types on, glitch-style
@@ -7622,7 +7656,10 @@
     function show(el) {
       if (nav.classList.contains('work-open') && el.id !== 'game-btn') return;   // the gallery has its own look
       const d = T[el.id]; if (!d) return;
-      cur = { el }; t0 = performance.now(); gen++;
+      gen++;
+      tn.textContent = d[0] + '-000'; td.textContent = d[1]();   // measure the label at full size for the side check
+      const r = el.getBoundingClientRect();
+      cur = Object.assign({ el, bx: 0, by: 0, lx: 0, ly: 0 }, arrival(r)); t0 = performance.now();
       typeOn(tn, d[0] + '-' + (100 + Math.floor(Math.random() * 900)), 0);
       typeOn(td, d[1](), 90);
       H.classList.toggle('dk', el.id === 'nav-work' && !document.documentElement.classList.contains('work-dark'));
