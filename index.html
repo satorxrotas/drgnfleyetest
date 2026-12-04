@@ -270,6 +270,8 @@
     /* black home background (try-out): page behind the 3D view is black, links turn red on hover */
     html.home-dark, html.home-dark body { background: #000; }
     html.home-dark #side-nav:not(.work-open) a:hover { color: #e10600; }
+    /* ABOUT hover brings up the dark About video behind it, so the word stays white (not lost in the video) */
+    html #side-nav:not(.work-open) #nav-about:hover { color: #ffffff; }
     html.home-dark #glb-hint { color: #777; }
     /* background switch: a small square, bottom left — black on the red page, red on the black page */
     #bg-toggle {
