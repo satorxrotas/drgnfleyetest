@@ -7588,7 +7588,8 @@
       'home-index':  ['INDEX', () => 'FULL PROJECT ARCHIVE · A–Z'],
       'home-clock':  ['CLOCK', () => 'YOUR LOCAL TIME'],
       'bg-toggle':   ['BG-SWITCH', () => dark() ? 'SWITCH BACKGROUND TO RED' : 'SWITCH BACKGROUND TO BLACK'],
-      'game-btn':    ['SIDEQUEST', () => 'PLAY THE DRGNFLEYE GAME']
+      'game-btn':    ['SIDEQUEST', () => 'PLAY THE DRGNFLEYE GAME'],
+      'site-logo':   ['DRGNFLEYE', () => 'A CREATIVE COMPANY FOR IDEAS THAT DON\u2019T FIT IN ONE BOX']
     };
     const nav = document.getElementById('side-nav');
     let cur = null, raf = 0, t0 = 0;
@@ -7629,7 +7630,19 @@
       if (el.tagName === 'A') { el.classList.remove('hud-flick'); void el.offsetWidth; el.classList.add('hud-flick'); }
     }
     function hide() { cur = null; gen++; cancelAnimationFrame(raf); H.classList.remove('on'); }
+    // the logo never takes the pointer (it floats over every page), so it's found by position — home page only
+    const logo = document.getElementById('site-logo'), logoImg = logo && logo.querySelector('img');
+    const homeShowing = () => !nav.classList.contains('work-open') && !nav.classList.contains('about-open') && !nav.classList.contains('contact-open')
+      && !document.querySelector('#lightbox.open, #pindex.open, #inquire.open, #sidequest.open') && !document.documentElement.classList.contains('pw-locked');
+    if (logoImg) addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      const r = logoImg.getBoundingClientRect();
+      const over = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom && homeShowing();
+      if (over && (!cur || cur.el !== logo)) show(logo);
+      else if (!over && cur && cur.el === logo) hide();
+    }, { passive: true });
     Object.keys(T).forEach(id => {
+      if (id === 'site-logo') return;
       const el = document.getElementById(id); if (!el) return;
       el.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') show(el); });
       el.addEventListener('pointerleave', hide);
