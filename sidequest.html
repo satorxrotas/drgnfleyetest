@@ -306,6 +306,15 @@
   /* small title buttons */
   .cta.sm{font-size:9px;padding:10px 12px}
   .cta.locked{opacity:.55}
+  /* locked casino: hover / tap note in the game's pixel style (gold frame, hard shadow, little pointer) */
+  #lockTip{position:fixed;z-index:60;pointer-events:none;max-width:min(260px,86vw);text-align:center;
+    font-family:var(--px);font-weight:400;font-size:8px;line-height:1.8;letter-spacing:0;color:var(--ink);
+    background:#0b0d14;border:3px solid var(--gold);box-shadow:4px 4px 0 #000;padding:9px 11px;
+    opacity:0;transform:translate(-50%,calc(-100% - 14px)) translateY(4px);transition:opacity .12s steps(3),transform .12s steps(3)}
+  #lockTip.on{opacity:1;transform:translate(-50%,calc(-100% - 14px))}
+  #lockTip b{display:block;color:var(--gold);font-weight:400;margin-bottom:4px;text-shadow:2px 2px 0 #000}
+  #lockTip::after{content:'';position:absolute;left:50%;bottom:-9px;width:9px;height:9px;margin-left:-5px;background:var(--gold);
+    clip-path:polygon(0 0,100% 0,50% 100%)}
   /* HUD power badges */
   #hPow{display:flex;gap:6px} #hPow:empty{display:none}
   .pw-b{font-family:var(--px);font-size:8px;padding:3px 5px;border:2px solid #000;background:#121a33;color:var(--gold);display:inline-flex;align-items:center;gap:4px}
@@ -1313,7 +1322,7 @@ function renderCasino(){
 $('bets').addEventListener('click',e=>{ const b=e.target.closest('.bet'); if(!b||spinning) return; bet=+b.dataset.b; renderCasino(); });
 $('casPowers').addEventListener('click',e=>{ const b=e.target.closest('[data-use]'); if(!b) return; usePower(b.dataset.use); renderCasino(); });
 function openCasino(){
-  if(!save.casino){ toast('Beat Level 1 to unlock the Casino',2.8); return; }
+  if(!save.casino) return;   // the lock note over the button says why
   casinoFrom=state; if(state==='play'){ openPause(); casinoFrom='paused'; }
   if(pauseOpen) $('pauseModal').classList.add('hidden');
   if(profileOpen) closeProfile();
@@ -1329,7 +1338,31 @@ function closeCasino(){
 }
 $('casBack').addEventListener('click',closeCasino);
 document.querySelectorAll('[data-casino]').forEach(b=>b.addEventListener('click',openCasino));
-function updateTitleCasino(){ const b=$('titleCasino'); b.classList.toggle('locked',!save.casino); b.textContent=save.casino?'Casino':'Casino 🔒'; }
+function updateTitleCasino(){
+  document.querySelectorAll('[data-casino]').forEach(b=>{
+    if(b.dataset.lbl==null) b.dataset.lbl=b.textContent;
+    b.classList.toggle('locked',!save.casino); b.textContent=save.casino?b.dataset.lbl:b.dataset.lbl+' 🔒';
+  });
+  if(save.casino) hideLockTip(0);
+}
+// locked casino: a pixel note over the button on hover (or briefly after a tap)
+const lockTip=document.createElement('div'); lockTip.id='lockTip'; lockTip.setAttribute('role','tooltip');
+lockTip.innerHTML='<b>🔒 CASINO LOCKED</b>Beat a level to unlock the Casino';
+document.body.appendChild(lockTip);
+let lockTipT=0;
+function showLockTip(btn,ms){
+  if(save.casino) return;
+  const r=btn.getBoundingClientRect(); if(!r.width) return;
+  lockTip.style.left=Math.max(140,Math.min(innerWidth-140,r.left+r.width/2))+'px'; lockTip.style.top=r.top+'px';
+  lockTip.classList.add('on'); clearTimeout(lockTipT); if(ms) lockTipT=setTimeout(()=>hideLockTip(0),ms);
+}
+function hideLockTip(){ clearTimeout(lockTipT); lockTip.classList.remove('on'); }
+document.querySelectorAll('[data-casino]').forEach(b=>{
+  b.addEventListener('pointerenter',e=>{ if(e.pointerType!=='touch') showLockTip(b); });
+  b.addEventListener('pointerleave',e=>{ if(e.pointerType!=='touch') hideLockTip(); });
+  b.addEventListener('focus',()=>showLockTip(b)); b.addEventListener('blur',hideLockTip);
+  b.addEventListener('click',()=>{ if(!save.casino) showLockTip(b,2600); });
+});
 updateTitleCasino();
 function spin(){
   if(spinning||save.bank<bet) return;
@@ -2079,7 +2112,7 @@ function winGame(){
   const st=save.stats; st.wins++; if(sweep) st.sweeps++;
   const board=boardFor(lvl), prevBest=board.length?board[0].time:Infinity;
   if(st.bestByLevel[lvl]==null||t<st.bestByLevel[lvl]) st.bestByLevel[lvl]=t;
-  const casinoNew=lvl===1&&!save.casino; if(casinoNew) save.casino=true;
+  const casinoNew=lvl===1&&!save.casino; if(casinoNew){ save.casino=true; updateTitleCasino(); }
   const unlockedNew=lvl<LEVELS.length&&save.unlocked<lvl+1;
   if(unlockedNew) save.unlocked=lvl+1;
   const entry={name:runName,level:lvl,time:Math.round(t*100)/100,coins:gotC,kills:k,sweep,date:Date.now()};
