@@ -3183,9 +3183,12 @@
       fill.position.set(-5, -5, -5);
       scene.add(fill);
 
-      // ── Pivot group for rotation
+      // ── Pivot group for rotation, inside an "aim" group that turns the head toward the cursor
+      const aim = new THREE.Group();
+      scene.add(aim);
       const pivot = new THREE.Group();
-      scene.add(pivot);
+      aim.add(pivot);
+      let dfModel = null, overModel = false;
 
       // ── Drag to rotate
       // Starting pose: head up, tail down, wings spread (rotX = -90°)
@@ -3241,6 +3244,7 @@
         ndc.set(((hoverEvt.clientX - r.left) / r.width) * 2 - 1, -((hoverEvt.clientY - r.top) / r.height) * 2 + 1);
         ray.setFromCamera(ndc, camera);
         const hits = ray.intersectObject(pivot, true);
+        overModel = hits.length > 0;
         wrapEl.classList.toggle('is-glow', hits.length > 0 || isDragging);
         if (hits.length) {
           // glass: the light sits just BEHIND the spot you're pointing at, so it shines through the glass
@@ -3351,7 +3355,7 @@
         hoverEvt = e;
         if (!hoverQueued) { hoverQueued = true; requestAnimationFrame(checkHover); }
       });
-      renderer.domElement.addEventListener('pointerleave', () => { hoverEvt = null; spotOn = 0; wrapEl.classList.remove('is-glow'); });
+      renderer.domElement.addEventListener('pointerleave', () => { hoverEvt = null; spotOn = 0; overModel = false; wrapEl.classList.remove('is-glow'); });
 
       // ── Glass look: clear refracting glass with a thin-film iridescent sheen (like a soap bubble)
       //    and mirror-like reflections of a soft pastel studio. Set DRAGONFLY_GLASS = false for the
@@ -3438,6 +3442,7 @@
             model.scale.setScalar(4.056 / maxDim);
             model.position.sub(centre.multiplyScalar(4.056 / maxDim));
             pivot.add(model);
+            dfModel = model;
             makeGlass(model);   // prepares both looks and shows the one that matches the background
           },
           function(xhr) {
@@ -3456,17 +3461,384 @@
       };
       document.head.appendChild(loaderScript);
 
-      // ── Render loop: scene → screen (dither pass removed)
+
+      // ── Cursor follow: while the cursor moves, the dragonfly stops spinning, turns its face to you and tips
+      //    its head toward the pointer (eyes on the cursor). Goes back to its slow spin when the cursor rests.
+      const FOLLOW = { x: 0, y: 0, last: -1e9 };
+      const FRONT_X = -Math.PI / 2;                    // the starting pose: head up, facing the camera
+      window.addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch') return;
+        const r = wrapEl.getBoundingClientRect();
+        if (!r.width) return;
+        FOLLOW.x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+        FOLLOW.y = Math.max(-1, Math.min(1, -(((e.clientY - r.top) / r.height) * 2 - 1)));
+        FOLLOW.last = performance.now();
+      }, { passive: true });
+      function followStep(now) {
+        const active = now - FOLLOW.last < 2600 && !isDragging && Math.abs(spinVX) + Math.abs(spinVY) < 1e-3;
+        // head toward the cursor: lean sideways + turn the face a little, tip toward / away for up-down
+        const tz = active ? -FOLLOW.x * 0.55 : 0, ty = active ? FOLLOW.x * 0.5 : 0, tx = active ? -FOLLOW.y * 0.45 : 0;
+        aim.rotation.z += (tz - aim.rotation.z) * 0.07;
+        aim.rotation.y += (ty - aim.rotation.y) * 0.07;
+        aim.rotation.x += (tx - aim.rotation.x) * 0.07;
+        if (active) {
+          // face the camera: ease the spin to the nearest front-facing turn, and the tilt back to the start pose
+          const TAU = Math.PI * 2, front = Math.round(pivot.rotation.y / TAU) * TAU;
+          pivot.rotation.y += (front - pivot.rotation.y) * 0.08;
+          rotX += (FRONT_X - rotX) * 0.08; pivot.rotation.x = rotX;
+        } else pivot.rotation.y += 0.003;              // idle: the usual slow spin
+      }
+
+      // ── Glitch (same effect as the David Maxwell bust): long quiet stretches, then a burst of hard cuts —
+      //    torn slices, RGB split, neon bands, glow, flat colour fills, green glyphs, edge sketch, inverted
+      //    stipple panel — with the dragonfly snapping to a new pose on every cut and HUD tags locking onto it.
+      //    Only the dragonfly glitches (a mask keeps the background clean). Hovering it fires a short burst.
+      //    ?gx → short gaps (testing) · ?gxquiet → hover only · ?gxamt=0.8 → hold one level (screenshots)
+      const gxSize = new THREE.Vector2(); renderer.getDrawingBufferSize(gxSize);
+      const rtC = new THREE.WebGLRenderTarget(gxSize.x, gxSize.y, { samples: 4, encoding: THREE.sRGBEncoding });   // holds the frame exactly as it shows on screen
+      const rtM = new THREE.WebGLRenderTarget(gxSize.x, gxSize.y);
+      const gxCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      const gxMat = new THREE.ShaderMaterial({
+        blending: THREE.NoBlending, depthTest: false, depthWrite: false,
+        uniforms: {
+          tex: { value: rtC.texture }, mask: { value: rtM.texture }, amt: { value: 0 }, seed: { value: 0 }, dpr: { value: 1 },
+          ascii: { value: 0 }, thermal: { value: 0 }, cut: { value: .5 }, res: { value: new THREE.Vector2(1, 1) },
+          focus: { value: new THREE.Vector2(-9999, -9999) }, fAmt: { value: 0 }, fRad: { value: 1 },
+          mode: { value: 0 }, tint: { value: new THREE.Vector3(.05, .6, 1) }, box: { value: new THREE.Vector4(0, 0, 1, 1) }
+        },
+        vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
+        fragmentShader: `
+          uniform sampler2D tex, mask; uniform float amt, seed, dpr, ascii, thermal, cut, fAmt, fRad, mode; uniform vec2 res, focus; uniform vec3 tint; uniform vec4 box; varying vec2 vUv;
+          float bayer2(vec2 a){ a = floor(a); return fract(dot(a, vec2(.5, a.y * .75))); }
+          float bayer4(vec2 a){ return bayer2(.5 * a) * .25 + bayer2(a); }
+          float ML(vec2 u){ vec4 t = texture2D(tex, u); return dot(t.rgb, vec3(.299, .587, .114)) * texture2D(mask, u).r; }
+          float h(vec2 q, float s){ return fract(sin(dot(q, vec2(127.1, 311.7)) + s * 43.17) * 43758.5453); }
+          vec4 S(vec2 u){ return (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1.) ? vec4(0.) : texture2D(tex, u); }
+          float lum(vec3 c){ return dot(c, vec3(.299, .587, .114)); }
+          void main(){
+           vec4 base = texture2D(tex, vUv);
+           if (mode > .5) {
+            vec4 o = base;
+            float m = texture2D(mask, vUv).r;
+            vec2 px = vUv * res;
+            vec4 c = o; float W = m;
+            float L = lum(o.rgb);
+            if (mode < 1.5) {                 // clean + glow halo
+              vec3 g = vec3(0.); float R = 9. * dpr; float gm = 0.;
+              for (int i = 0; i < 12; i++) {
+                float an = float(i) * .5236; vec2 d = vec2(cos(an), sin(an)) * R / res;
+                float m1 = texture2D(mask, vUv + d).r, m2 = texture2D(mask, vUv + d * 2.4).r;
+                g += texture2D(tex, vUv + d).rgb * m1 + texture2D(tex, vUv + d * 2.4).rgb * m2 * .6; gm += m1 + m2 * .6;
+              }
+              g /= 19.2;
+              c.rgb = o.rgb * (1. - m) + (o.rgb * 1.12) * m + g * 1.2;
+              W = max(m, clamp(gm / 19.2 * 1.4, 0., 1.));
+            } else if (mode < 2.5) {          // flat detection-colour fill, a hint of the shading left in
+              c = vec4(tint * (1.1 + .9 * L), 1.);
+            } else if (mode < 3.5) {          // green glyphs on black
+              float cs = 6. * dpr; vec2 cc = floor(px / cs), f = fract(px / cs);
+              vec2 cuv = (cc + .5) * cs / res;
+              vec4 sc = texture2D(tex, cuv); float cm = texture2D(mask, cuv).r;
+              float l = clamp(lum(sc.rgb) * 1.5, 0., 1.) * cm;
+              vec2 gp = floor(f * vec2(5., 7.));
+              float gid = floor(l * 5.) + floor(h(cc, floor(seed)) * 4.) * 7.;
+              float on = step(1. - (.3 + .6 * l), h(gp, gid)) * step(gp.x, 3.) * step(gp.y, 5.) * step(.05, l);
+              c = vec4(vec3(.2, 1.6, .35) * on, 1.);
+              W = max(m, cm);
+            } else if (mode < 4.5) {          // white edge sketch
+              vec2 e = 1.5 * dpr / res;
+              float gx = ML(vUv + vec2(e.x, 0.)) - ML(vUv - vec2(e.x, 0.)), gy = ML(vUv + vec2(0., e.y)) - ML(vUv - vec2(0., e.y));
+              float a2 = texture2D(mask, vUv + vec2(e.x, 0.)).r - texture2D(mask, vUv - vec2(e.x, 0.)).r;
+              float b2 = texture2D(mask, vUv + vec2(0., e.y)).r - texture2D(mask, vUv - vec2(0., e.y)).r;
+              float on = clamp(smoothstep(.05, .16, length(vec2(gx, gy))) + smoothstep(.3, .6, length(vec2(a2, b2))), 0., 1.);
+              c = vec4(mix(o.rgb * (1. - m), vec3(3.), on), 1.);
+              W = max(m, on);
+            } else {                          // inverted panel: white box around the dragonfly, black stipple figure
+              float inBox = step(box.x, vUv.x) * step(vUv.x, box.z) * step(box.y, vUv.y) * step(vUv.y, box.w);
+              float d = bayer4(px / (2. * dpr));
+              float inkD = m * step(d, clamp(1.05 - L * 1.25, 0., 1.));
+              c = vec4(vec3(6.) * (1. - inkD), 1.);
+              W = inBox;
+            }
+            gl_FragColor = mix(o, c, W);
+           } else {
+            vec2 px = vUv * res, uv = vUv;
+            float fd = length((px - focus) / vec2(2.4, 1.));
+            float a = max(amt, fAmt * (1. - smoothstep(fRad * .2, fRad, fd)));
+            float bh = mix(3., 46., h(vec2(floor(seed), 9.), 3.)) * dpr;
+            float row = floor(px.y / bh);
+            float r1 = h(vec2(row, 1.), seed), r2 = h(vec2(row, 2.), seed), r3 = h(vec2(row, 3.), seed);
+            float tear = step(1. - a * .16, r1);
+            uv.x += tear * (r2 - .5) * .09 * a;
+            if (r3 > 1. - a * .025) uv.x = r2 + (uv.x - r2) * .06;
+            vec2 cell = floor(px / (vec2(110., 30.) * dpr));
+            if (h(cell, seed + 5.) > 1. - a * .04) uv += (vec2(h(cell, seed + 6.), h(cell, seed + 7.)) - .5) * vec2(.07, .02);
+            if (h(vec2(row, 4.), seed) > 1. - a * .06) { float bs = mix(4., 12., r2) * dpr; uv = (floor(uv * res / bs) + .5) * bs / res; }
+            float ca = (.0035 + tear * .008) * a;
+            vec4 cr = S(uv + vec2(ca, 0.)), cg = S(uv), cb = S(uv - vec2(ca * .7, 0.));
+            vec4 c = vec4(cr.r, cg.g, cb.b, 1.);
+            // only where the dragonfly is (or where torn slices of it land)
+            float M = texture2D(mask, uv).r, R6 = 6. * dpr;
+            float M0 = max(texture2D(mask, vUv).r, max(max(texture2D(mask, vUv + vec2(R6, 0.) / res).r, texture2D(mask, vUv - vec2(R6, 0.) / res).r),
+                                                     max(texture2D(mask, vUv + vec2(0., R6) / res).r, texture2D(mask, vUv - vec2(0., R6) / res).r)));
+            float W = max(M, M0);
+            float nb = h(vec2(row, 5.), seed);
+            if (nb > 1. - a * .035) {
+              float k = h(vec2(row, 6.), seed);
+              vec3 neon = k < .4 ? vec3(.2, 1., .35) : k < .75 ? vec3(1., .12, .85) : vec3(.15, .9, 1.);
+              c.rgb = mix(c.rgb, neon * (.55 + .7 * lum(c.rgb)), .85 * M);
+            }
+            if (a > .01) {
+              vec3 g = vec3(0.); float R = (4. + 6. * a) * dpr;
+              for (int i = 0; i < 8; i++) {
+                float an = float(i) * .785 + seed;
+                vec2 d1 = vec2(cos(an), sin(an)) * R / res, d2 = vec2(cos(an + .4), sin(an + .4)) * R * 2.2 / res;
+                g += S(uv + d1).rgb * texture2D(mask, uv + d1).r + S(uv + d2).rgb * texture2D(mask, uv + d2).r * .6;
+              }
+              g /= 12.8;
+              c.rgb += g * .28 * a;
+            }
+            c.rgb *= 1. - .1 * a * step(.5, fract(px.y / (2. * dpr)));
+            gl_FragColor = mix(base, c, W);
+           }
+          }`
+      });
+      const gxWhite = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+      const gxScene = new THREE.Scene(); { const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), gxMat); q.frustumCulled = false; gxScene.add(q); }
+      const GX = (() => {
+        const U = gxMat.uniforms, Q = new URLSearchParams(location.search), R = Math.random;
+        const demo = Q.has('gx'), force = Q.has('gxamt') ? +Q.get('gxamt') : null;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let phase = 'quiet', start = 0, dur = 0, until = Q.has('gxquiet') || reduced ? Infinity : performance.now() + (demo ? 600 : 4000 + R() * 3000);
+        let peak = 1, flick = 1, nextRoll = 0, microUntil = 0, env = 0, hudEnd = 0;
+        const LOOKS = [[0, .17], [1, .18], [2, .16], [3, .2], [4, .14], [5, .08], [-1, .07]];   // -1 = a clean beat
+        const TINTS = [[.05, .6, 1], [1, .06, .05], [.1, 1, .16]];                              // cyan, red, green
+        let cutMode = -1, shortNext = false, instant = false, firstHard = false, boxes = [];
+        const pickLook = () => { let r = R(); for (const [m, w] of LOOKS) { if ((r -= w) <= 0) return m; } return 1; };
+        const J = { ry: 0, rx: 0, rz: 0, x: 0, y: 0, s: 1 }, SV = { r: new THREE.Euler(), p: new THREE.Vector3(), s: new THREE.Vector3() };
+        let jerkOn = false, bodyH = 1;
+        const snap = big => { const sgn = () => (R() < .5 ? -1 : 1);
+          J.ry = sgn() * (.25 + R() * .65) * big; J.rx = (R() - .5) * .4 * big; J.rz = (R() - .5) * .26 * big;
+          J.x = (R() - .5) * .28 * big; J.y = (R() - .5) * .12 * big; J.s = 1 + (R() - .5) * .24 * big; };
+        const rest = () => { J.ry = J.rx = J.rz = J.x = J.y = 0; J.s = 1; };
+        function jerk(on) {          // the pose snap rides on top of the dragonfly's own motion for this frame only
+          if (on) {
+            if (!J.ry && !J.rx && !J.x && J.s === 1) return;
+            SV.r.copy(aim.rotation); SV.p.copy(aim.position); SV.s.copy(aim.scale);
+            aim.rotation.set(SV.r.x + J.rx, SV.r.y + J.ry, SV.r.z + J.rz);
+            aim.position.set(SV.p.x + J.x * bodyH, SV.p.y + J.y * bodyH, SV.p.z);
+            aim.scale.copy(SV.s).multiplyScalar(J.s);
+            jerkOn = true;
+          } else if (jerkOn) { aim.rotation.copy(SV.r); aim.position.copy(SV.p); aim.scale.copy(SV.s); jerkOn = false; }
+        }
+        const bbox = new THREE.Box3(), corner = new THREE.Vector3(), tmp = new THREE.Vector3();
+        function bodyRect() {
+          if (!dfModel) return null;
+          bbox.setFromObject(dfModel); if (bbox.isEmpty()) return null;
+          bodyH = Math.max(.01, (bbox.max.y - bbox.min.y) * .35);
+          const r = renderer.domElement.getBoundingClientRect(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+          for (let i = 0; i < 8; i++) {
+            corner.set(i & 1 ? bbox.max.x : bbox.min.x, i & 2 ? bbox.max.y : bbox.min.y, i & 4 ? bbox.max.z : bbox.min.z).project(camera);
+            const sx = r.left + (corner.x * .5 + .5) * r.width, sy = r.top + (-corner.y * .5 + .5) * r.height;
+            x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+          }
+          return { x0, y0, x1, y1, r };
+        }
+        function cut() {             // one beat: new look, new pose, new boxes
+          cutMode = pickLook();
+          if (firstHard) { while (cutMode < 1) cutMode = pickLook(); firstHard = false; }
+          U.seed.value = R() * 97;
+          const t = TINTS[Math.floor(R() * TINTS.length)]; U.tint.value.set(t[0], t[1], t[2]);
+          if (cutMode === -1) rest(); else snap(cutMode === 0 ? .6 : 1);
+          jerk(true); aim.updateMatrixWorld(true);
+          const b = bodyRect();
+          jerk(false); aim.updateMatrixWorld(true);
+          boxes = [];
+          if (b) {
+            const pw = b.x1 - b.x0, ph = b.y1 - b.y0, tight = R() < .3;
+            const bx0 = tight ? b.x0 + pw * R() * .3 : b.x0 - pw * .06, bx1 = tight ? b.x1 - pw * R() * .3 : b.x1 + pw * .06;
+            const by0 = tight ? b.y0 + ph * R() * .25 : b.y0 - ph * .08, by1 = tight ? b.y1 - ph * R() * .35 : b.y1 + ph * .06;
+            U.box.value.set((bx0 - b.r.left) / b.r.width, (b.r.bottom - by1) / b.r.height, (bx1 - b.r.left) / b.r.width, (b.r.bottom - by0) / b.r.height);
+            if (cutMode === 2 || cutMode === 1 || (cutMode === 0 && R() < .5)) {
+              const n = 1 + Math.floor(R() * 3);
+              for (let i = 0; i < n; i++) {
+                const w = pw * (.18 + R() * .3), hh = ph * (.18 + R() * .35), x = b.x0 + R() * (pw - w), y = b.y0 + R() * (ph - hh);
+                const c = TINTS[Math.floor(R() * TINTS.length)];
+                boxes.push({ x, y, w, h: hh, c: `rgb(${c.map(v => Math.round(Math.min(1, v) * 255)).join(',')})`, fill: cutMode === 2 && R() < .35 });
+              }
+            }
+          }
+        }
+        // HUD layer over the dragonfly viewer only (menus and pages cover it), never takes a click
+        const hud = document.createElement('canvas');
+        hud.setAttribute('aria-hidden', 'true');
+        hud.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2';
+        wrapEl.appendChild(hud);
+        const ctx = hud.getContext('2d');
+        let hudOn = false;
+        const BODY = ['THORAX', 'ABDOMEN', 'FOREWING', 'HINDWING', 'COMPOUND-EYE', 'OCELLUS', 'PTEROSTIGMA', 'NODUS', 'SEGMENT', 'TARSUS', 'FRONS', 'VEIN'];
+        const tag = list => list[Math.floor(R() * list.length)] + '-' + String(100 + Math.floor(R() * 900));
+        let pts = null, anchors = [], focusA = null;
+        function bodyPoints() {
+          if (pts || !dfModel) return pts || [];
+          pts = [];
+          dfModel.traverse(o => {
+            if (!o.isMesh) return;
+            const pos = o.geometry.attributes.position; if (!pos) return;
+            for (let i = 0; i < 40; i++) pts.push({ mesh: o, v: new THREE.Vector3().fromBufferAttribute(pos, Math.floor(R() * pos.count)) });
+          });
+          return pts;
+        }
+        function project(a, rect) {
+          if (a.screen) return { x: a.screen.x, y: a.screen.y };
+          tmp.copy(a.src.v).applyMatrix4(a.src.mesh.matrixWorld).project(camera);
+          if (tmp.z > 1 || tmp.z < -1) return null;
+          return { x: rect.left + (tmp.x * .5 + .5) * rect.width, y: rect.top + (-tmp.y * .5 + .5) * rect.height };
+        }
+        function pickAnchors() {
+          anchors = [];
+          const P = bodyPoints(); if (!P.length) return;
+          const rect = renderer.domElement.getBoundingClientRect(), kept = [];
+          for (let i = 0; i < 26; i++) {
+            const a = { src: P[Math.floor(R() * P.length)], name: tag(BODY) }, p = project(a, rect); if (!p) continue;
+            if (kept.every(k => Math.hypot(k.p.x - p.x, k.p.y - p.y) > 110)) kept.push({ a, p });
+          }
+          anchors = kept.map(k => k.a).slice(0, 3 + Math.floor(R() * 3));
+          anchors.forEach((a, i) => {
+            a.delay = i * (60 + R() * 90); a.box = R() < .6 ? 18 + R() * 26 : 0;
+            a.lx = (R() < .5 ? -1 : 1) * (10 + R() * 30); a.ly = -(14 + R() * 26);
+          });
+        }
+        function drawHud(now) {
+          const burstOn = (phase === 'burst' || now < hudEnd) && (anchors.length || boxes.length) && force !== 0;
+          const show = burstOn || (focusA && F.env > .04);
+          if (!show) { if (hudOn) { ctx.clearRect(0, 0, hud.width, hud.height); hudOn = false; } return; }
+          hudOn = true;
+          const wr = wrapEl.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+          if (hud.width !== Math.round(wr.width * d) || hud.height !== Math.round(wr.height * d)) { hud.width = Math.round(wr.width * d); hud.height = Math.round(wr.height * d); }
+          ctx.setTransform(d, 0, 0, d, -wr.left * d, -wr.top * d);   // draw in page coordinates
+          ctx.clearRect(wr.left, wr.top, wr.width, wr.height);
+          const ink = '#fff', paper = 'rgba(0,0,0,.55)', rect = renderer.domElement.getBoundingClientRect();
+          const t = now - start, fade = phase === 'burst' ? 1 : Math.max(0, (hudEnd - now) / 220);
+          const P = [];
+          if (burstOn) anchors.forEach(a => {
+            if (t < a.delay) return;
+            const p = project(a, rect); if (!p) return;
+            if (R() < .25 * env) p.x += (R() - .5) * 14 * env;
+            P.push({ a, p, f: fade });
+          });
+          const chain = P.slice();
+          if (focusA && F.env > .04) { const p = project(focusA, rect); if (p) { if (R() < .3 * F.env) p.x += (R() - .5) * 10; P.push({ a: focusA, p, f: Math.min(1, F.env * 1.6) }); } }
+          ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 1;
+          ctx.globalAlpha = .55 * fade;
+          ctx.beginPath(); chain.forEach(({ p }, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke();
+          P.forEach(({ a, p, f }) => {
+            if (R() < .06) return;                    // the odd frame drops out
+            ctx.fillStyle = ink; ctx.globalAlpha = .95 * f;
+            ctx.strokeRect(p.x - 3.5, p.y - 3.5, 7, 7); ctx.fillRect(p.x - 1, p.y - 1, 2, 2);
+            if (a.box) {
+              const s = a.box / 2, c = 6; ctx.beginPath();
+              [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => { ctx.moveTo(p.x + sx * s, p.y + sy * (s - c)); ctx.lineTo(p.x + sx * s, p.y + sy * s); ctx.lineTo(p.x + sx * (s - c), p.y + sy * s); });
+              ctx.stroke();
+            }
+            const lx = p.x + a.lx, ly = p.y + a.ly;
+            ctx.globalAlpha = .45 * f; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(lx, ly + 3); ctx.stroke();
+            ctx.globalAlpha = f;
+            ctx.font = '700 12px ui-monospace, "SF Mono", Menlo, Consolas, monospace'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+            const nw = ctx.measureText(a.name).width, sub = 'X0 ' + Math.round(p.x) + '  Y0 ' + Math.round(p.y);
+            const clampX = w => Math.max(wr.left + 8, Math.min(wr.right - 8 - w, a.lx < 0 ? lx - w : lx));
+            ctx.fillText(a.name, clampX(nw), ly);
+            ctx.font = '500 9px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+            const sw = ctx.measureText(sub).width, sx = clampX(sw);
+            ctx.fillStyle = paper; ctx.fillRect(sx - 2, ly + 3, sw + 4, 11);
+            ctx.fillStyle = ink; ctx.globalAlpha = .8 * f; ctx.fillText(sub, sx, ly + 12);
+          });
+          boxes.forEach(b => {
+            ctx.globalAlpha = .95; ctx.lineWidth = 1.5; ctx.strokeStyle = b.c; ctx.strokeRect(b.x, b.y, b.w, b.h);
+            if (b.fill) { ctx.globalAlpha = .55; ctx.fillStyle = b.c; ctx.fillRect(b.x, b.y, b.w, b.h); }
+          });
+          ctx.lineWidth = 1; ctx.globalAlpha = 1;
+        }
+        // hover: pointing at the dragonfly fires a short burst (then a cool-down); moving around on it re-fires now and then
+        const F = { x: -1, y: -1, env: 0, mv: 0 };
+        window.addEventListener('pointermove', e => { F.mv = performance.now(); F.x = e.clientX; F.y = e.clientY; }, { passive: true });
+        function updateFocus(now) {
+          const key = overModel && force === null && !reduced ? 'body' : null;
+          const fire = () => { F.pulse = now + 300 + R() * 450; F.cool = now + 1100 + R() * 700;
+            if (phase === 'quiet') { shortNext = true; until = now; } else until = Math.max(until, now + 500); };
+          if (key && key !== F.trig && now >= (F.cool || 0)) fire();
+          else if (key && now - F.mv < 120 && now >= (F.cool || 0) && R() < .08) fire();
+          F.trig = key;
+          const target = now < (F.pulse || 0) ? .65 : 0;
+          F.env += (target - F.env) * (target > F.env ? .3 : .14); if (F.env < .005) F.env = 0;
+          if (key && !focusA) focusA = { screen: { x: F.x, y: F.y }, name: tag(BODY), box: 36, lx: (F.x > innerWidth * .6 ? -1 : 1) * 18, ly: -30 };
+          if (!key && F.env === 0) focusA = null;
+          if (focusA && key) { focusA.screen.x = F.x; focusA.screen.y = F.y; }
+          U.fAmt.value = 0;
+        }
+        function update(now) {
+          updateFocus(now);
+          if (force !== null) {
+            if (!anchors.length || now > nextRoll + 2000) pickAnchors();
+            phase = force > 0 ? 'burst' : 'quiet'; env = force;
+            if (now >= nextRoll) { nextRoll = now + 90; U.seed.value = R() * 97; }
+            if (now >= (F.fcut || 0)) { F.fcut = now + 400; cut(); if (Q.has('gxmode')) cutMode = +Q.get('gxmode'); }
+            U.mode.value = Math.max(0, cutMode); U.amt.value = cutMode <= 0 ? force : 0;
+            return force > 0 ? 1 : 0;
+          }
+          if (now >= until) {
+            if (phase === 'quiet') {
+              phase = 'burst'; start = now; dur = shortNext ? 450 + R() * 450 : 800 + R() * 1500; until = now + dur; peak = .7 + R() * .3;
+              instant = firstHard = shortNext; shortNext = false; nextRoll = 0;
+              pickAnchors();
+            } else {
+              phase = 'quiet'; hudEnd = now + 220; cutMode = -1; boxes = []; rest(); U.mode.value = 0;
+              until = reduced ? Infinity : now + (demo ? 1500 + R() * 1500 : 7000 + R() * 9000);   // the quiet stretch: 7–16 s
+            }
+          }
+          if (phase === 'burst') {
+            const x = (now - start) / dur;
+            let e = Math.min(1, x / (instant ? .01 : .2)) * Math.min(1, (1 - x) / .3); e = e * e * (3 - 2 * e);
+            if (now >= nextRoll) { nextRoll = now + 90 + R() * 150; flick = .55 + .45 * R(); cut(); }   // a hard cut every 90–240 ms
+            env = e * peak;
+            U.amt.value = cutMode === 0 ? Math.max(.35, env) * flick : 0;
+            U.mode.value = Math.max(0, cutMode);
+          } else {
+            if (now > microUntil + 400 && R() < .0012) microUntil = now + 50 + R() * 90;   // the odd split-second flicker
+            env = 0; U.amt.value = now < microUntil ? .14 : 0;
+          }
+          return Math.max(U.amt.value, U.fAmt.value, U.mode.value > 0 ? 1 : 0);
+        }
+        return { jerk, update, drawHud, resize(w, h, d) { U.res.value.set(w, h); U.dpr.value = d; } };
+      })();
+      GX.resize(gxSize.x, gxSize.y, Math.min(devicePixelRatio || 1, 2));
+      window.__dfgx = GX;
+
+      // ── Render loop: scene → screen; through the glitch pass while a glitch is on
       (function animate() {
         requestAnimationFrame(animate);
-        pivot.rotation.y += 0.003;
+        const now = performance.now();
+        followStep(now);
         spinStep();
         if (hoverEvt && !hoverQueued && (animate.n = (animate.n || 0) + 1) % 4 === 0) checkHover();   // it keeps turning under a still cursor
         spotStep();
         spectrumStep(performance.now() / 1000);
         fxStep();
-        renderer.setRenderTarget(null);
-        renderer.render(scene, camera);
+        const gxLevel = dfModel ? GX.update(now) : 0;
+        GX.jerk(true);                                   // the dragonfly snaps to a new pose on each cut
+        if (gxLevel > 0.001) {
+          // mask: the dragonfly in white on clear (so only it glitches), then the full frame, then the glitch pass to screen
+          const bg = scene.background;
+          renderer.setRenderTarget(rtM); renderer.setClearColor(0x000000, 0); renderer.clear();
+          scene.background = null; scene.overrideMaterial = gxWhite; renderer.render(scene, camera);
+          scene.overrideMaterial = null; scene.background = bg;
+          renderer.setRenderTarget(rtC); renderer.clear(); renderer.render(scene, camera);
+          renderer.setRenderTarget(null); renderer.render(gxScene, gxCam);
+        } else {
+          renderer.setRenderTarget(null);
+          renderer.render(scene, camera);
+        }
+        GX.drawHud(now); GX.jerk(false);
       })();
 
       // ── Resize
@@ -3475,6 +3847,8 @@
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
+        renderer.getDrawingBufferSize(gxSize); rtC.setSize(gxSize.x, gxSize.y); rtM.setSize(gxSize.x, gxSize.y);
+        GX.resize(gxSize.x, gxSize.y, Math.min(devicePixelRatio || 1, 2));
       });
       } // end initViewer
 
