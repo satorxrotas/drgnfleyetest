@@ -2622,7 +2622,7 @@
   <script>
     (function () {
       // the password is never stored here as text, only its SHA-256 fingerprint
-      window.DRG_PW_HASH = 'e4262fa30462e69ebe8e088fa15af6979beaf1f4910b3768384e1a629341a915';
+      window.DRG_PW_HASH = 'a4e0538005cafbae922cfd8f087931943b08029c39f9d8b8328919cf9e58e758';
       window.DRG_SITE_LOCK = true;           // set to false to switch the whole-site gate off (archived projects stay locked)
       var ok = false; try { ok = localStorage.getItem('drg_pw') === window.DRG_PW_HASH; } catch (e) {}
       // TEMPORARY: embed mode (David Maxwell's Studio Work lightbox) skips the whole-site gate while the
@@ -2637,40 +2637,45 @@
       padding: 16px; background: #000; font-family: 'Cereal', 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #fff; }
     html.pw-locked #pwgate, #pwgate.open { display: flex; visibility: visible !important; }
     #pwgate.open { background: rgba(0,0,0,.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-    #pwgate .pw-card { width: min(340px, 100%); background: rgba(22,22,26,.6); border: 1px solid rgba(255,255,255,.16); border-radius: 6px;
-      box-shadow: 0 20px 60px rgba(0,0,0,.5); overflow: hidden; }
-    #pwgate .pw-head { display: flex; align-items: flex-start; gap: 16px; padding: 22px 22px 6px; }
-    #pwgate .pw-brand { flex: 1; font-size: 11px; letter-spacing: .28em; color: rgba(255,255,255,.6); text-transform: uppercase; }
-    #pwgate h3 { margin: 0; padding: 0 22px 14px; color: #e10600; font-size: 18px; font-weight: 400; line-height: 1.2; text-transform: uppercase; }
-    #pwgate .pw-x { background: none; border: 0; color: #fff; cursor: pointer; font-size: 18px; line-height: 1; padding: 0; margin: -4px -4px 0 0; display: none; }
+    /* "Friends of the Fly": centred headline, grey line, one bordered field with a red arrow */
+    #pwgate .pw-card { width: min(390px, 100%); text-align: center; font-family: 'Cereal', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+    #pwgate h3 { margin: 0; color: #e10600; font-size: clamp(26px, 4.2vw, 34px); font-weight: 700; line-height: 1.1; letter-spacing: -.005em; text-transform: uppercase; }
+    #pwgate .pw-sub { margin: 14px 0 0; color: rgba(242,239,233,.62); font-size: clamp(15px, 2vw, 18px); font-weight: 500; line-height: 1.4; }
+    #pwgate .pw-field { margin: 40px auto 0; display: flex; align-items: center; border: 1px solid rgba(242,239,233,.32); height: 58px;
+      transition: border-color .25s ease; }
+    #pwgate .pw-field:focus-within { border-color: rgba(242,239,233,.7); }
+    #pwgate input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: none; color: #f2efe9; padding: 0 0 0 20px;
+      font: 500 17px/1 'Cereal', 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: .01em; }
+    #pwgate input::placeholder { color: rgba(242,239,233,.45); }
+    #pwgate button.pw-go { flex: none; width: 58px; height: 100%; border: 0; background: none; color: #e10600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: transform .2s ease; }
+    #pwgate button.pw-go:hover, #pwgate button.pw-go:focus-visible { transform: translateX(3px); outline: none; }
+    #pwgate button.pw-go svg { width: 18px; height: 18px; display: block; }
+    #pwgate .pw-msg { display: block; min-height: 18px; margin-top: 12px; font-size: 13px; color: #e10600; }
+    #pwgate .pw-x { position: absolute; top: 1.5rem; right: 1.5rem; background: none; border: 0; color: #f2efe9; cursor: pointer;
+      font-size: 20px; line-height: 1; padding: 6px; display: none; }
     #pwgate.open .pw-x { display: block; }
-    #pwgate .pw-field { padding: 14px 22px 12px; border-top: 1px solid rgba(255,255,255,.22); border-bottom: 1px solid rgba(255,255,255,.22); }
-    #pwgate label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .02em; margin-bottom: 6px; }
-    #pwgate input { display: block; width: 100%; background: none; border: 0; outline: none; color: #fff; font: 16px/1.4 inherit; padding: 2px 0; }
-    #pwgate .pw-field:focus-within label { color: #e10600; }
-    #pwgate .pw-foot { padding: 16px 22px 22px; display: flex; align-items: center; gap: 14px; }
-    #pwgate button.pw-go { min-width: 120px; height: 34px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,.28);
-      background: rgba(10,10,12,.55); color: #fff; cursor: pointer; font: 700 12px/1 'Cereal', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-      letter-spacing: .14em; text-transform: uppercase; transition: background .2s, border-color .2s; }
-    #pwgate button.pw-go:hover { background: #e10600; border-color: #e10600; }
-    #pwgate .pw-msg { font-size: 12px; color: #e10600; }
-    #pwgate.shake .pw-card { animation: pwshake .35s; }
+    #pwgate.shake .pw-field { animation: pwshake .35s; }
     @keyframes pwshake { 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-4px); } }
   </style>
 </head>
 <body>
   <div id="pwgate" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+    <button class="pw-x" type="button" aria-label="Close">✕</button>
     <form class="pw-card" id="pw-form" novalidate autocomplete="off">
-      <div class="pw-head"><div class="pw-brand">DRGNFLEYE</div><button class="pw-x" type="button" aria-label="Close">✕</button></div>
-      <h3 id="pw-title">Friends only for now</h3>
-      <div class="pw-field"><label for="pw-input">Password</label><input id="pw-input" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" /></div>
-      <div class="pw-foot"><button class="pw-go" type="submit">Enter</button><span class="pw-msg" id="pw-msg" aria-live="polite"></span></div>
+      <h3 id="pw-title">Friends of the Fly.</h3>
+      <p class="pw-sub" id="pw-sub">A little something before we show the world.</p>
+      <div class="pw-field">
+        <input id="pw-input" type="password" placeholder="Enter access code" aria-label="Access code" autocomplete="current-password" autocapitalize="off" spellcheck="false" />
+        <button class="pw-go" type="submit" aria-label="Enter"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></button>
+      </div>
+      <span class="pw-msg" id="pw-msg" aria-live="polite"></span>
     </form>
   </div>
   <script>
     (function () {
       var gate = document.getElementById('pwgate'), form = document.getElementById('pw-form'), input = document.getElementById('pw-input'),
-          msg = document.getElementById('pw-msg'), title = document.getElementById('pw-title'), onOk = null;
+          msg = document.getElementById('pw-msg'), title = document.getElementById('pw-title'), sub = document.getElementById('pw-sub'), onOk = null;
       function sha256(t) {
         if (window.crypto && crypto.subtle && window.TextEncoder)
           return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) {
@@ -2681,7 +2686,7 @@
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         sha256(input.value.trim()).then(function (h) {
-          if (h !== window.DRG_PW_HASH) { msg.textContent = 'Wrong password'; gate.classList.remove('shake'); void gate.offsetWidth; gate.classList.add('shake'); input.select(); return; }
+          if (h !== window.DRG_PW_HASH) { msg.textContent = 'That code isn\u2019t right'; gate.classList.remove('shake'); void gate.offsetWidth; gate.classList.add('shake'); input.select(); return; }
           msg.textContent = ''; input.value = '';
           if (onOk) { var f = onOk; close(); f(); return; }             // archived project unlock
           try { localStorage.setItem('drg_pw', h); } catch (e) {}
@@ -2695,7 +2700,7 @@
       // archived projects: same password, asked each visit (session) before the project opens
       window.drgArchiveUnlocked = function () { try { return sessionStorage.getItem('drg_arch') === window.DRG_PW_HASH; } catch (e) { return false; } };
       window.drgAskArchive = function (name, done) {
-        title.textContent = (name ? name + ' · ' : '') + 'Private project'; msg.textContent = ''; input.value = '';
+        title.textContent = 'Private project.'; sub.textContent = name ? name + ' · for friends of the fly' : 'For friends of the fly.'; msg.textContent = ''; input.value = '';
         onOk = function () { try { sessionStorage.setItem('drg_arch', window.DRG_PW_HASH); } catch (e) {} done(); };
         gate.classList.add('open'); setTimeout(function () { input.focus(); }, 30);
       };
