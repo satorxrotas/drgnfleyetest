@@ -17,6 +17,9 @@
  *        Execute as: Me      Who has access: Anyone      → Deploy
  *   5. Copy the Web app URL (ends in /exec) and send it to the web developer
  *
+ * Troubleshooting: every message gets a row in the Sheet; the Status column says if it was replied to,
+ * skipped (and why), or hit an ERROR (with Google's message).
+ *
  * After any later edit here: Deploy → Manage deployments → ✎ → Version "New version" → Deploy
  * (the URL stays the same).
  */
@@ -42,22 +45,26 @@ const CONFIG = {
 /* ---------- web app ---------- */
 
 function doPost(e) {
+  let row = null;
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     const p = (e && e.parameter) || {};
-    if (p.website) return done_();                                   // honeypot: only bots fill it
-    if (Number(p.t || 0) < 2500) return done_();                     // sent < 2.5 s after starting the form: bot
-
+    if (!e || !e.parameter) { console.log('doPost was run from the editor; it only works when the website sends a message.'); return done_(false); }
     const name = clean_(p.name, 120), email = clean_(p.email, 254).toLowerCase(), message = clean_(p.message, 5000);
     const form = clean_(p.form, 40) || 'Website', project = clean_(p.project, 160);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return done_(false);
+    row = [new Date(), safe_(form), safe_(project), safe_(name), safe_(email), safe_(message)];
+    const sheet = sheet_();
+    // every submission gets a row; the Status column says what happened (nothing is skipped silently)
+    const skip = (why) => { console.log('Skipped: ' + why); sheet.appendRow(row.concat('skipped: ' + why)); return done_(); };
+    if (p.website) return skip('spam trap filled (bot?)');
+    if (Number(p.t || 0) < 2500) return skip('sent too fast (' + Number(p.t || 0) + ' ms, bot?)');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return skip('invalid email');
 
     const cache = CacheService.getScriptCache();
-    if (cache.get('mail:' + email)) return done_();                  // same address again within the cooldown
+    if (cache.get('mail:' + email)) return skip('same email within ' + CONFIG.PER_EMAIL_COOLDOWN_MIN + ' min, no repeat reply');
     cache.put('mail:' + email, '1', CONFIG.PER_EMAIL_COOLDOWN_MIN * 60);
 
-    const sheet = sheet_();
     const capped = overDailyCap_();
     let status = 'replied';
     if (capped) status = 'logged only (daily email cap reached)';
@@ -83,10 +90,13 @@ function doPost(e) {
         });
       }
     }
-    sheet.appendRow([new Date(), safe_(form), safe_(project), safe_(name), safe_(email), safe_(message), status]);
+    sheet.appendRow(row.concat(status));
+    console.log('Done: ' + status + ' → ' + email);
     return done_();
   } catch (err) {
     console.error(err);
+    try { sheet_().appendRow((row || [new Date()]).concat('ERROR: ' + (err && err.message || err))); } catch (e2) {}
+    try { if (row) CacheService.getScriptCache().remove('mail:' + String(row[4]).replace(/^'/, '')); } catch (e3) {}   // let them retry straight away
     return done_(false);
   } finally {
     lock.releaseLock();
