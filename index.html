@@ -352,7 +352,7 @@
 
     /* ── hover HUD on the home controls: the glitch's tracking box + tag + description, over WORK / ABOUT /
           CONTACT / index / clock / background switch / game. Pointer devices only; never takes a click. ── */
-    #hudtag { position: fixed; inset: 0; z-index: 9695; pointer-events: none; opacity: 0; transition: opacity .12s steps(2); }
+    #hudtag { position: fixed; inset: 0; z-index: 2147483001; pointer-events: none; opacity: 0; transition: opacity .12s steps(2); }
     #hudtag.on { opacity: 1; }
     #hudtag .hb { position: fixed; }
     #hudtag .hb i { position: absolute; width: 7px; height: 7px; border: 1.5px solid #fff; filter: drop-shadow(0 0 1px rgba(0,0,0,.6)); }
@@ -7612,7 +7612,7 @@
     };
   </script>
   <script>
-  /* ── HOVER HUD: tracking box + tag + description on the home controls (pointer devices) ── */
+  /* ── HOVER HUD: tracking box + tag + description on everything clickable, site-wide (pointer devices) ── */
   (function () {
     if (!matchMedia('(hover: hover)').matches) return;
     const H = document.createElement('div'); H.id = 'hudtag'; H.setAttribute('aria-hidden', 'true');
@@ -7693,40 +7693,109 @@
       setTimeout(function step(i) { if (g !== gen) return; el.textContent = text.slice(0, i) + (i < text.length ? '▌' : '');
         if (i < text.length) setTimeout(() => step(i + 2), 18); }, delay, 1);
     }
+    // ── everything clickable on the site gets the HUD. Hand-written tags above; the rest are built from the
+    //    element itself (its aria-label / title / text / link target).
+    const SEL = 'a[href], button, [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="option"], summary, label[for], select, '
+      + 'input[type="button"], input[type="submit"], input[type="reset"], input[type="checkbox"], input[type="radio"], input[type="file"], [data-project]';
+    function clickableOf(t) {
+      if (!t || t.nodeType !== 1 || H.contains(t)) return null;
+      let c = t.closest(SEL);
+      if (!c) {                                  // custom clickables: the outermost element of a cursor:pointer run
+        let x = t, top = null;
+        while (x && x !== document.body && x.nodeType === 1) { if (getComputedStyle(x).cursor === 'pointer') top = x; else if (top) break; x = x.parentElement; }
+        c = top;
+      }
+      if (!c || c === document.body || c === document.documentElement) return null;
+      if (c.disabled || c.closest('[aria-hidden="true"]:not(#inquire):not(#about2):not(#lightbox):not(#pindex)') && !T[c.id]) return null;
+      if (c.matches('canvas') || c.closest('#viewer-wrap')) return null;   // the dragonfly is dragged, not clicked
+      const r = c.getBoundingClientRect();
+      if (!r.width || !r.height || r.width * r.height > innerWidth * innerHeight * .45) return null;   // full-page click areas: no box
+      const cs = getComputedStyle(c); if (cs.visibility === 'hidden' || +cs.opacity < .1) return null;
+      return c;
+    }
+    const up = v => String(v || '').replace(/\s+/g, ' ').trim().toUpperCase();
+    function slug(v, n) {
+      const w = up(v).replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(Boolean).slice(0, n || 2).join('-');
+      return w.slice(0, 22);
+    }
+    function labelOf(el) {
+      const img = el.querySelector && el.querySelector('img[alt]');
+      return el.getAttribute('aria-label') || el.getAttribute('title') || (el.dataset && el.dataset.project && img && img.alt)
+        || (el.innerText || '').split('\n').map(x => x.trim()).filter(Boolean)[0] || (img && img.alt) || el.value || (el.dataset && el.dataset.project) || '';
+    }
+    function info(el) {
+      if (T[el.id]) return [T[el.id][0], T[el.id][1]()];
+      const lab = labelOf(el), tag = el.tagName;
+      const href = tag === 'A' ? el.getAttribute('href') || '' : '';
+      const kind = tag === 'A' ? 'LINK' : tag === 'SELECT' ? 'MENU' : tag === 'INPUT' ? up(el.type) : 'BUTTON';
+      let name = slug(lab) || kind, d = '';
+      if (/^mailto:/i.test(href)) d = 'EMAIL ' + up(href.slice(7).split('?')[0]);
+      else if (/^tel:/i.test(href)) d = 'CALL ' + href.slice(4);
+      else if (el.hasAttribute && el.hasAttribute('download')) d = 'DOWNLOAD FILE';
+      else if (/^https?:/i.test(href) && el.host && el.host !== location.host) d = 'OPENS ' + up(el.host.replace(/^www\./, '')) + (el.target === '_blank' ? ' · NEW TAB' : '');
+      else if (el.dataset && el.dataset.project && !/BUTTON|TAB/.test(el.getAttribute('role') || '')) d = 'OPEN PROJECT · ' + up(lab || el.dataset.project);
+      else if ((el.type === 'submit' && el.form) || el.matches('.iq-send, .a2-send, #contact-send')) d = el.matches('.pw-go') ? 'ENTER THE SITE' : 'SEND YOUR MESSAGE';
+      else if (lab && up(lab) !== name.replace(/-/g, ' ')) d = up(lab);
+      else d = kind === 'LINK' ? 'GO TO ' + up(lab || 'PAGE') : 'TAP TO ' + (up(lab) || 'ACTIVATE');
+      if (d.length > 60) d = d.slice(0, 58) + '…';
+      return [name, d];
+    }
+    // light backgrounds get the black HUD: the first solid background behind the element decides
+    function onLight(el) {
+      if (el.id === 'nav-work') return !document.documentElement.classList.contains('work-dark');
+      // the Work gallery sits on the white video (unless switched to the dark one): ink black there
+      if (nav.classList.contains('work-open') && !el.closest('#lightbox, #pindex, #inquire, #sidequest, #about2'))
+        return !document.documentElement.classList.contains('work-dark');
+      for (let x = el.parentElement; x && x.nodeType === 1; x = x.parentElement) {   // what's around it, not its own fill
+        const m = getComputedStyle(x).backgroundColor.match(/[\d.]+/g);
+        if (m && (m.length < 4 || +m[3] > .5)) return (.299 * m[0] + .587 * m[1] + .114 * m[2]) / 255 > .62;
+      }
+      return false;
+    }
     function show(el) {
-      if (nav.classList.contains('work-open') && el.id !== 'game-btn') return;   // the gallery has its own look
-      const d = T[el.id]; if (!d) return;
+      const d = info(el); if (!d) return;
       gen++;
-      tn.textContent = d[0] + '-000'; td.textContent = d[1]();   // measure the label at full size for the side check
+      tn.textContent = d[0] + '-000'; td.textContent = d[1];   // measure the label at full size for the side check
       const r = el.getBoundingClientRect();
       cur = Object.assign({ el, bx: 0, by: 0, lx: 0, ly: 0 }, arrival(r)); t0 = performance.now();
       typeOn(tn, d[0] + '-' + (100 + Math.floor(Math.random() * 900)), 0);
-      typeOn(td, d[1](), 90);
-      H.classList.toggle('dk', el.id === 'nav-work' && !document.documentElement.classList.contains('work-dark'));
+      typeOn(td, d[1], 90);
+      H.classList.toggle('dk', onLight(el));
       H.classList.add('on'); cancelAnimationFrame(raf); place();
-      if (el.tagName === 'A') { el.classList.remove('hud-flick'); void el.offsetWidth; el.classList.add('hud-flick'); }
+      const txt = (el.innerText || '').trim();
+      if (txt && txt.length <= 32 && !el.querySelector('img, video, canvas')) { el.classList.remove('hud-flick'); void el.offsetWidth; el.classList.add('hud-flick'); }
     }
     function hide() { cur = null; gen++; cancelAnimationFrame(raf); H.classList.remove('on'); }
     // the logo never takes the pointer (it floats over every page), so it's found by position — home page only
     const logo = document.getElementById('site-logo'), logoImg = logo && logo.querySelector('img');
     const homeShowing = () => !nav.classList.contains('work-open') && !nav.classList.contains('about-open') && !nav.classList.contains('contact-open')
       && !document.querySelector('#lightbox.open, #pindex.open, #inquire.open, #sidequest.open') && !document.documentElement.classList.contains('pw-locked');
-    if (logoImg) addEventListener('pointermove', e => {
+    const overLogo = (x, y) => { if (!logoImg || !homeShowing()) return false; const r = logoImg.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+    // one place decides what's under the pointer: on move, and after a scroll slides new things beneath it
+    let lastPick = 0, hideT = 0, swapT = 0;
+    function pick(x, y, target, settle) {
+      let el = clickableOf(target || document.elementFromPoint(x, y));
+      if (!el && overLogo(x, y)) el = logo;
+      if (el) {
+        clearTimeout(hideT);
+        if (cur && cur.el === el) { clearTimeout(swapT); return; }
+        clearTimeout(swapT);
+        if (settle && cur) swapT = setTimeout(() => { if (M.x >= 0) pick(M.x, M.y); }, 110);   // a list sliding under a still pointer: wait for it to settle
+        else show(el);
+      } else if (cur) { clearTimeout(hideT); hideT = setTimeout(() => { const again = M.x >= 0 && clickableOf(document.elementFromPoint(M.x, M.y)); if (!again && !overLogo(M.x, M.y)) hide(); else if (again && (!cur || cur.el !== again)) show(again); }, 90); }   // gaps between rows don't blink it off
+    }
+    addEventListener('pointerover', e => { if (e.pointerType !== 'touch') pick(e.clientX, e.clientY, e.target); }, { passive: true, capture: true });
+    addEventListener('pointermove', e => {
       if (e.pointerType === 'touch') return;
-      const r = logoImg.getBoundingClientRect();
-      const over = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom && homeShowing();
-      if (over && (!cur || cur.el !== logo)) show(logo);
-      else if (!over && cur && cur.el === logo) hide();
+      const now = performance.now(); if (now - lastPick < 60) return; lastPick = now;   // the logo (by position) + safety net
+      pick(e.clientX, e.clientY, e.target);
     }, { passive: true });
-    Object.keys(T).forEach(id => {
-      if (id === 'site-logo') return;
-      const el = document.getElementById(id); if (!el) return;
-      el.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') show(el); });
-      el.addEventListener('pointerleave', hide);
-      el.addEventListener('click', () => setTimeout(() => { if (cur && cur.el === el) show(el); }, 30));   // e.g. the switch's text flips
-      el.addEventListener('animationend', () => el.classList.remove('hud-flick'));
-    });
-    addEventListener('scroll', hide, { passive: true, capture: true });
+    document.addEventListener('pointerleave', hide);
+    addEventListener('blur', hide);
+    let scrollT = 0;
+    addEventListener('scroll', () => { if (!cur) return; cancelAnimationFrame(scrollT); scrollT = requestAnimationFrame(() => { if (M.x >= 0) pick(M.x, M.y, null, true); }); }, { passive: true, capture: true });
+    addEventListener('click', e => { if (cur && cur.el.contains(e.target)) setTimeout(() => { if (cur) show(cur.el); else if (M.x >= 0) pick(M.x, M.y); }, 40); }, true);   // text that changes on click (e.g. the switch)
+    document.addEventListener('animationend', e => { if (e.target.classList) e.target.classList.remove('hud-flick'); }, true);
   })();
   </script>
 </body>
