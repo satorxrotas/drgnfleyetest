@@ -6750,7 +6750,7 @@
         return;
       }
       const body = `${iqProject ? `Project: ${iqProject}\n` : ''}Name / Company: ${name}\nEmail: ${email}\n\n${note}`;
-      window.location.href = 'mailto:hello@davidmaxwell.work?subject=' + encodeURIComponent(iqProject ? 'Inquiry: ' + iqProject : 'Inquiry from drgnfleye.com')
+      window.location.href = 'mailto:hello@drgnfleye.com?subject=' + encodeURIComponent(iqProject ? 'Inquiry: ' + iqProject : 'Inquiry from drgnfleye.com')
         + '&body=' + encodeURIComponent(body);
       status.textContent = 'Opening your email app\u2026';
     });
@@ -7597,7 +7597,7 @@
           drgSendForm(f, { form: 'About', project: '', name, email, message: note }, st, f.querySelector('.a2-send')).then(() => { f._startedAt = 0; });
           return;
         }
-        window.location.href = 'mailto:hello@davidmaxwell.work?subject=' + encodeURIComponent('Inquiry from drgnfleye.com')
+        window.location.href = 'mailto:hello@drgnfleye.com?subject=' + encodeURIComponent('Inquiry from drgnfleye.com')
           + '&body=' + encodeURIComponent(`Name / Company: ${name}\nEmail: ${email}\n\n${note}`);
         st.textContent = 'Opening your email app…';
       });
