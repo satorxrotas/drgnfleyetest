@@ -6709,7 +6709,7 @@
     // ── CONTACT FORMS → Google Sheet + auto-reply (Apps Script web app, see _apps-script/contact-form.gs).
     //    Both forms (About, and CONTACT / project inquiry) post to the same script, so they land in one Sheet.
     //    Paste the client's Web app URL (ends in /exec) below. Empty = the old behaviour (opens the visitor's email app).
-    window.DRG_FORM_ENDPOINT = '';
+    window.DRG_FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw88AYILwxdD6DDV1S5jb2i3qtYAQjPfJSuzK0az7-ezyOWu5QE_BuvBqmgFcRIS1MN0A/exec';
     window.drgSendForm = function (form, fields, statusEl, btn) {
       const body = new URLSearchParams(fields);
       body.set('website', (form.querySelector('.hp-field') || {}).value || '');
