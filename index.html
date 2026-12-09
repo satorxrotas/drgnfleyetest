@@ -2649,7 +2649,7 @@
 
   </style>
   <!-- ── EMBED MODE · ?embed (used when another site, e.g. David Maxwell's, shows this page in a lightbox).
-       Skips the intro and the 3D homepage, hides the logo + game button; ?view=index opens straight onto the
+       Skips the intro and the 3D homepage, hides the logo (the game button stays); ?view=index opens straight onto the
        project index, whose X then asks the parent page to close. The normal site is untouched. ── -->
   <script>
     (function () {
@@ -2665,11 +2665,11 @@
   </script>
   <style>
     html.drg-embed #loader, html.drg-embed #counter, html.drg-embed #site-logo,
-    html.drg-embed #game-btn, html.drg-embed #viewer-wrap, html.drg-embed #glb-hint,
+    html.drg-embed #viewer-wrap, html.drg-embed #glb-hint,
     html.drg-embed #gallery-hint { display: none !important; }
     html.drg-embed, html.drg-embed body { background: #000; }
     html.drg-embed #pindex .pi-close { display: none !important; }   /* the parent page's X closes it */
-    html.drg-embed #lb-close { display: none !important; }   /* inside a project: the parent page shows its own X + a back-to-index button */
+    html.drg-embed #lb-close, html.drg-embed #sidequest .sq-close { display: none !important; }   /* inside a project: the parent page shows its own X + a back-to-index button */
   </style>
   <!-- ── TEMPORARY PASSWORD GATE (whole site) · remove this block + #pwgate to open the site to everyone ── -->
   <script>
@@ -3061,38 +3061,9 @@
     const { cols, rows } = buildGrid();
     setTimeout(() => animateOut(cols, rows), 800);
 
-    /* ── THREE.JS GLB VIEWER WITH BAYER DITHER ── */
-    if (!window.DRG_EMBED) window.addEventListener('load', function() {   // (embed mode never shows the 3D home)
-      // Wait until page is visible so dimensions are correct
-      function initViewer() {
-        const wrap   = document.getElementById('viewer-wrap');
-        const status = document.getElementById('status-msg');
-
-        // Force layout recalc
-        const W = wrap.offsetWidth  || 420;
-        const H = wrap.offsetHeight || 420;
-
-      // ── Renderer (renders scene to a texture, not directly to screen)
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(W, H);
-      renderer.outputEncoding = THREE.sRGBEncoding;
-      wrap.insertBefore(renderer.domElement, status);
-
-      // ── Scene & Camera
-      const scene  = new THREE.Scene();
-      // home background: red (the site's colour) or black — the square bottom left switches between them;
-      // the visitor's choice is remembered in this browser. HOME_BG is the starting colour.
-      const HOME_BG = 0xe10600, HOME_RED = 0xe10600;   // default: red
-      let homeDark = HOME_BG !== HOME_RED;
-      try { const v = localStorage.getItem('drg-home-bg'); if (v) homeDark = v === 'black'; } catch (e) {}
-      let setDragonLook = null;   // set once the model has loaded
-      function applyHomeBg() {
-        scene.background = new THREE.Color(homeDark ? 0x000000 : HOME_RED);
-        document.documentElement.classList.toggle('home-dark', homeDark);
-        if (setDragonLook) setDragonLook(homeDark);   // black page: iridescent glass · red page: the original black chrome
-      }
-      applyHomeBg();
+    // ── SIDE QUEST (game controller): wired up on its own so it also works in embed mode,
+    //    where the 3D home below never starts.
+    (function sideQuest() {
       // game controller: opens the side quest (sidequest.html) full screen over the home page.
       // It loads on open and unloads on close (progress is saved by the game itself).
       const GAME_URL = 'sidequest.html';
@@ -3193,14 +3164,52 @@
         sqFrame.src = GAME_URL + '?v=' + Date.now();   // always fetch the latest game build (no stale cache)
         sq.classList.add('open'); sq.setAttribute('aria-hidden', 'false');
         sqFrame.addEventListener('load', () => { try { sqFrame.focus(); sqFrame.contentWindow.focus(); } catch (err) {} }, { once: true });
+        window.drgEmbedProject && window.drgEmbedProject(true);   // embedded: the parent shows ← INDEX to come back
       }
       function closeGame() {
         document.body.classList.remove('sq-open');
         sq.classList.remove('open'); sq.setAttribute('aria-hidden', 'true');
         setTimeout(() => { if (!sq.classList.contains('open')) sqFrame.removeAttribute('src'); }, 400);
+        if (window.drgEmbedProject) window.drgEmbedProject(!!document.querySelector('#lightbox.open'));
         document.getElementById('game-btn').focus({ preventScroll: true });
       }
       document.getElementById('game-btn').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openGame(); });
+      sq.querySelector('.sq-close').addEventListener('click', closeGame);
+      window.drgCloseGame = () => { if (sq.classList.contains('open')) { closeGame(); return true; } return false; };
+    })();
+
+    /* ── THREE.JS GLB VIEWER WITH BAYER DITHER ── */
+    if (!window.DRG_EMBED) window.addEventListener('load', function() {   // (embed mode never shows the 3D home)
+      // Wait until page is visible so dimensions are correct
+      function initViewer() {
+        const wrap   = document.getElementById('viewer-wrap');
+        const status = document.getElementById('status-msg');
+
+        // Force layout recalc
+        const W = wrap.offsetWidth  || 420;
+        const H = wrap.offsetHeight || 420;
+
+      // ── Renderer (renders scene to a texture, not directly to screen)
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(W, H);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      wrap.insertBefore(renderer.domElement, status);
+
+      // ── Scene & Camera
+      const scene  = new THREE.Scene();
+      // home background: red (the site's colour) or black — the square bottom left switches between them;
+      // the visitor's choice is remembered in this browser. HOME_BG is the starting colour.
+      const HOME_BG = 0xe10600, HOME_RED = 0xe10600;   // default: red
+      let homeDark = HOME_BG !== HOME_RED;
+      try { const v = localStorage.getItem('drg-home-bg'); if (v) homeDark = v === 'black'; } catch (e) {}
+      let setDragonLook = null;   // set once the model has loaded
+      function applyHomeBg() {
+        scene.background = new THREE.Color(homeDark ? 0x000000 : HOME_RED);
+        document.documentElement.classList.toggle('home-dark', homeDark);
+        if (setDragonLook) setDragonLook(homeDark);   // black page: iridescent glass · red page: the original black chrome
+      }
+      applyHomeBg();
 
 
     // ── home clock: the visitor's local time (their device's time zone), ticking every second
@@ -3228,7 +3237,6 @@
       tick();
     })();
       document.getElementById('home-index').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (typeof openIndex === 'function') openIndex(); });
-      sq.querySelector('.sq-close').addEventListener('click', closeGame);
       document.getElementById('bg-toggle').addEventListener('click', e => {
         e.preventDefault(); e.stopPropagation();
         homeDark = !homeDark; applyHomeBg();
@@ -6802,6 +6810,7 @@
     // embedded: the parent page's back-to-index button
     if (window.DRG_EMBED) window.addEventListener('message', (e) => {
       if (e.source !== window.parent || !e.data || e.data.type !== 'drg-embed-back') return;
+      if (window.drgCloseGame && window.drgCloseGame()) return;   // the game first, if it's open
       if (lbListPanel.classList.contains('open')) { lbListPanel.classList.remove('open'); lbListToggle.classList.remove('active'); }
       closeLightbox();
     });
