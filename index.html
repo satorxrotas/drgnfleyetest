@@ -2659,6 +2659,8 @@
       if (window.DRG_EMBED) document.documentElement.classList.add('drg-embed');
       // tell the parent page to close us (it decides whether to listen)
       window.drgEmbedClose = function () { try { window.parent.postMessage({ type: 'drg-embed-close' }, '*'); } catch (e) {} };
+      // tell the parent whether a project is open (it shows a back-to-index button while one is)
+      window.drgEmbedProject = function (open) { if (window.DRG_EMBED) try { window.parent.postMessage({ type: 'drg-embed-project', open: !!open }, '*'); } catch (e) {} };
     })();
   </script>
   <style>
@@ -2667,6 +2669,7 @@
     html.drg-embed #gallery-hint { display: none !important; }
     html.drg-embed, html.drg-embed body { background: #000; }
     html.drg-embed #pindex .pi-close { display: none !important; }   /* the parent page's X closes it */
+    html.drg-embed #lb-close { display: none !important; }   /* inside a project: the parent page shows its own X + a back-to-index button */
   </style>
   <!-- ── TEMPORARY PASSWORD GATE (whole site) · remove this block + #pwgate to open the site to everyone ── -->
   <script>
@@ -6781,6 +6784,7 @@
       document.getElementById('site-logo').classList.add('hidden-for-lightbox');
       lightbox.style.pointerEvents = 'auto';
       lightbox.classList.add('open');
+      window.drgEmbedProject && window.drgEmbedProject(true);
     }
 
     function closeLightbox() {
@@ -6793,7 +6797,14 @@
         document.getElementById('gallery-hint').classList.add('visible');
       }
       if (window.DRG_EMBED && wasOpen && typeof openIndex === 'function') openIndex();   // embedded: back to the index
+      if (wasOpen) window.drgEmbedProject && window.drgEmbedProject(false);
     }
+    // embedded: the parent page's back-to-index button
+    if (window.DRG_EMBED) window.addEventListener('message', (e) => {
+      if (e.source !== window.parent || !e.data || e.data.type !== 'drg-embed-back') return;
+      if (lbListPanel.classList.contains('open')) { lbListPanel.classList.remove('open'); lbListToggle.classList.remove('active'); }
+      closeLightbox();
+    });
 
     function closeLbList() {
       lbListPanel.classList.remove('open');
