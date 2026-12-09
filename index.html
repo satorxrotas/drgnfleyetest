@@ -2660,7 +2660,7 @@
       // tell the parent page to close us (it decides whether to listen)
       window.drgEmbedClose = function () { try { window.parent.postMessage({ type: 'drg-embed-close' }, '*'); } catch (e) {} };
       // tell the parent whether a project is open (it shows a back-to-index button while one is)
-      window.drgEmbedProject = function (open) { if (window.DRG_EMBED) try { window.parent.postMessage({ type: 'drg-embed-project', open: !!open }, '*'); } catch (e) {} };
+      window.drgEmbedProject = function (open, game) { if (window.DRG_EMBED) try { window.parent.postMessage({ type: 'drg-embed-project', open: !!open, game: !!game }, '*'); } catch (e) {} };
     })();
   </script>
   <style>
@@ -3164,7 +3164,7 @@
         sqFrame.src = GAME_URL + '?v=' + Date.now();   // always fetch the latest game build (no stale cache)
         sq.classList.add('open'); sq.setAttribute('aria-hidden', 'false');
         sqFrame.addEventListener('load', () => { try { sqFrame.focus(); sqFrame.contentWindow.focus(); } catch (err) {} }, { once: true });
-        window.drgEmbedProject && window.drgEmbedProject(true);   // embedded: the parent shows ← INDEX to come back
+        window.drgEmbedProject && window.drgEmbedProject(true, true);   // embedded: the parent shows its back button (game-styled) to come back
       }
       function closeGame() {
         document.body.classList.remove('sq-open');
