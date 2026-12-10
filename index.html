@@ -1363,7 +1363,25 @@
       color: rgba(240, 237, 230, 0.5);
       margin-bottom: 1.6rem;
     }
-    .lbs-beat--desc .lbs-down { display: none; }   /* replaced by "scroll to explore" above the chapter bar */
+    .lbs-beat--desc .lbs-down { display: none; }
+    /* ── opening screen, v2 layout: bigger title, role pills, OVERVIEW, bright copy, italic credits ── */
+    .lbs-beat.lbs-beat--desc { width: max(min(28rem, 32vw), 26.6vw); font-size: clamp(.9rem, .79vw, 1.2rem); line-height: 1.14; font-weight: 600; color: #fff; }
+    .lbs-beat--desc h2 { font-size: clamp(1.7rem, 2.6vw, 3.9rem); margin-bottom: .9em; }
+    .lbs-beat--desc .lbs-sub { font-size: clamp(.62rem, .66vw, 1rem); letter-spacing: .2em; font-weight: 600; color: rgba(240, 237, 230, .55); margin-bottom: 2.2em; }
+    .lbs-beat--desc .lbs-honor { font-size: clamp(.68rem, .7vw, 1.05rem); letter-spacing: .12em; margin: .2em 0 1.1em; }
+    .lbs-pills { display: flex; flex-wrap: wrap; gap: .8em 1.4em; margin: 0 0 2.1em; }
+    .lbs-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 11.2em; padding: 1.75em 1.8em;
+      border-radius: 999px; background: #e10600; box-shadow: 0 0 0 1.5px rgba(255, 232, 230, .9);
+      color: #fff; font: 700 .6em/1 'Cereal', 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0; text-transform: uppercase; white-space: nowrap; }
+    .lbs-ov-label { display: block; margin-bottom: 1.1em; color: #e8251c; font: 700 1.05em/1 'Cereal', 'Helvetica Neue', Helvetica, Arial, sans-serif; text-transform: uppercase; letter-spacing: 0; }
+    .lbs-ov { margin: 0; }
+    .lbs-credits { margin-top: 1.75em; font-style: italic; font-weight: 400; }
+    @media (max-width: 750px) {
+      .lbs-beat.lbs-beat--desc { font-size: .9rem; line-height: 1.3; }
+      .lbs-pills { justify-content: center; gap: .6em .8em; margin-bottom: 1.5em; }
+      .lbs-pill { min-width: 0; padding: 1.1em 1.4em; }
+      .lbs-beat--desc .lbs-sub { margin-bottom: 1.6em; }
+    }   /* replaced by "scroll to explore" above the chapter bar */
     /* ↓ SCROLL TO EXPLORE — centred just above the chapter bar on each project's opening screen */
     .lbs-explore {
       left: 50%; bottom: calc(4.7rem + 2.6rem + 0.6rem); transform: translateX(-50%);
@@ -4004,6 +4022,7 @@
         artist: '',
         collaborators: '',
         description: 'Rosedale Center, owned by JLL, the same group behind the Mall of America, the nation\'s largest shopping center, boasts a long-standing legacy as a premier shopping destination spanning 1.5 million square feet over five decades. The space underwent a significant $80M renovation to revitalize its image, embracing a more modern, immersive identity under the leadership of Creative Director, DAVID MAXWELL. This partnership led to collaborative seasonal launches with influential brands like NIKE, Von Maur, Lululemon, Athleta, Ragstock, and emerging artists.',
+        roles: ["Creative Direction", "Experiential"],
         execution: 'Role: Creative Director, Art Director, Photographer, Strategist, Designer.',
         press: '',
         pressLogos: ['press_logo_kare11.png', 'press_logo_opensea.png', 'press_logo_outlander.png'],
@@ -4035,11 +4054,13 @@
           { type: 'youtube', id: 'S8UEQopqX5w', label: 'Music Video' },   // "Hypnotic Night" feat. Nile Rodgers & EARTHGANG (Official Performance)
         ],
         hero: 'alissia_01.jpg',
-        title: 'ALISSIA :: HYPNOTIC NIGHTS',
-        breadcrumb: 'ALISSIA :: HYPNOTIC NIGHTS',
+        title: "ALISSIA :: HYPNOTIC NIGHTS",
+        breadcrumb: "ALISSIA :: HYPNOTIC NIGHTS",
         artist: 'ALISSIA',
         collaborators: 'AMAZON MUSIC, ALISSIA, NILE RODGERS, EARTHGANG',
-        description: 'A short doc for Amazon Music, showcasing Producer of the Year Grammy nominee, Alissia\'s pivot from a producer to Artist with debut record "Hypnotic Nights" featuring Nile Rodgers and EARTHGANG.',
+        description: "Marking Alissia\u2019s transition from Grammy-nominated producer to recording artist, Hypnotic Nights presented an opportunity to redefine her artistic identity. Anchored by a documentary for Amazon Music, we developed a visual language and creative narrative that celebrated her musical heritage while introducing her as an artist in her own right. The project brought together artist positioning, visual identity, filmmaking and digital storytelling to lay the foundation for her next chapter.",
+        credits: ["Artist: Alissia", "Creative Direction: David Maxwell", "Creative Contributions: Artist Positioning, Creative Strategy, Brand Identity, Concept Development, Art Direction, Visual Storytelling"],
+        roles: ["Creative Direction"],
         execution: 'Categories: Creative Direction, Art Direction, Design, Social',
         press: 'PAPER Mag',
         extendedTeam: 'Park Avenue Artists<br>Amazon Music',
@@ -4061,11 +4082,13 @@
       2: {
         stageLayout: true,     // scroll-scene layout — delete this line to go back to the regular page
         hero: 'NYC_Ballet_01.jpg',
-        title: 'A.I.M. :: 20TH ANNIVERSARY',
-        breadcrumb: 'A.I.M. :: 20TH ANNIVERSARY',
+        title: "LINCOLN CENTER :: NYC BALLET",
+        breadcrumb: "LINCOLN CENTER :: NYC BALLET",
         artist: 'A.I.M. by Kyle Abraham',
         collaborators: 'LINCOLN CENTER, NYC BALLET',
-        description: 'The 20th Anniversary Homecoming Gala marked the official launch of A.I.M by Kyle Abraham\u2019s 20th Anniversary season, celebrating two decades of artistic innovation and cultural impact. Held at Jazz at Lincoln Center on September 26, 2025, the event honored arts leaders Sarah Arison and Antwaun Sargent and featured a special dance performance celebrating the musical legacy of Nina Simone.',
+        description: "Celebrating two decades of A.I.M. by Kyle Abraham, the anniversary gala brought together contemporary dance, music and visual storytelling. Centered on a tribute to Nina Simone, the creative honored her artistic legacy and enduring influence through an exploration of the emotional relationship between sound, movement and image.",
+        credits: ["Client: Lincoln Center &amp; NYC Ballet", "Creative Direction: David Maxwell", "Creative Contributions: Concept Development, Visual Storytelling"],
+        roles: ["Creative Direction"],
         execution: 'Categories: Photography, Videography, Edit',
         press: '',
         pressLogos: ['press_logo_broadwayworld.png', 'press_logo_essence_02.png'],
@@ -4082,11 +4105,13 @@
       3: {
         stageLayout: true,     // scroll-scene layout — delete this line to go back to the regular page
         hero: 'slowburn_hero.mp4',   // trailer (was Slowburn_01.jpg)
-        title: 'BABY ROSE & BADBADNOTGOOD :: SLOW BURN',
-        breadcrumb: 'BABY ROSE & BADBADNOTGOOD :: SLOW BURN',
+        title: "SLOW BURN",
+        breadcrumb: "SLOW BURN",
         artist: 'BABY ROSE & BADBADNOTGOOD',
         collaborators: '',
-        description: 'For Slow Burn, we partnered with Baby Rose and BADBADNOTGOOD to build and operate a complete creative world around their collaborative project, translating its smoky, cinematic sound into a cohesive identity across social, film, styling, photography, live experiences, merchandise and tour.<br><br>Rather than treating each release as an isolated campaign moment, we designed the rollout as one continuous world: intimate, nostalgic and unmistakably Baby Rose.',
+        description: "Drawing from the warmth and nostalgia of the record, we developed a cinematic world that explored the complexities of intimacy, connection and longing. Anchored by an original narrative film shot on 16mm and premiered by PAPER Magazine, the creative extended across photography, graphic design, motion and digital storytelling, establishing a unified visual identity throughout the release.",
+        credits: ["Client: Secretly Canadian", "Artists: Baby Rose &amp; BADBADNOTGOOD", "Creative Direction &amp; Film Direction: David Maxwell", "Creative Contributions: Creative Strategy, Concept Development, Screenwriting, Art Direction, Photography, Graphic Design, Film Editing, Animation, Motion Design, Digital Strategy"],
+        roles: ["Creative Direction", "Film Direction"],
         execution: '<strong>Creative Direction / Creative Social / Film / Styling / Photography / Design / Experiential / Merchandise</strong><br><br>Across the rollout, we created more than 100 social assets, including performance videos, fan interviews, listening sessions, photography, carousels, paid creative and campaign storytelling, with select videos reaching tens of millions of views.<br><br>We also helped establish an ongoing audience ecosystem around Rose through content planning and a dedicated newsletter system, creating more direct and consistent communication with her fanbase.<br><br>The brand world expanded into a narrative short film shot entirely on 16mm, premiered by PAPER, alongside industry viewing events.<br><br>We carried the speakeasy concept into physical experiences through a Mahogany activation at Coachella, while extending the identity across merchandise, touring and live performance.<br><br>Styling also became a key part of Rose\u2019s broader visual identity. We developed a signature wardrobe and silhouette that traveled across performances, press and appearances throughout the U.S. and Europe. That visual language ultimately moved beyond the album itself, with wardrobe developed during the Slow Burn era later appearing in A24\u2019s Materialists.',
         impact: '100+ Social Assets<br>30%+ Social Growth<br>20K+ Follower Growth<br>Tens of Millions of Video Views<br>Coachella Activation<br>U.S. + European Touring<br>Short Film Shot on 16mm',
         press: '',
@@ -4139,11 +4164,13 @@
       4: {
         stageLayout: true,     // scroll-scene layout — delete this line to go back to the regular page
         hero: 'UM_recap.mp4',
-        title: 'UNITED MASTERS :: THE FUTURE OF MUSIC',
-        breadcrumb: 'UNITED MASTERS :: THE FUTURE OF MUSIC',
+        title: "UNITEDMASTERS :: THE FUTURE OF INDEPENDENT MUSIC",
+        breadcrumb: "UNITEDMASTERS :: THE FUTURE OF INDEPENDENT MUSIC",
         artist: '',
         collaborators: 'UNITEDMASTERS',
-        description: 'A creative partnership with UnitedMasters spanning three initiatives: DEBUT+, Blueprint AI, and Real-Time Royalties. Each campaign introduced new tools and opportunities designed to give independent artists greater control over their careers.',
+        description: "Across multiple campaigns for UnitedMasters, including DEBUT+, Blueprint AI and Real-Time Royalties, we positioned the platform as more than a music distributor. Combining artist-led storytelling with product marketing, we translated complex technological and financial offerings into tangible creative advantages, demonstrating how independent artists could achieve greater scale, financial transparency and ownership without compromising their artistic freedom.",
+        credits: ["Client: UnitedMasters", "Creative Direction: David Maxwell", "Creative Contributions: Creative Strategy, Campaign Development, Art Direction, Concept Development, Product Storytelling, Digital Creative"],
+        roles: ["Creative Direction"],
         execution: 'Creative Strategy, Concept Development, Creative Direction, Production, Editing',
         press: '',
         pressLogos: ['press_logo_billboard.png', 'press_logo_musically.png', 'press_logo_xxl.png', 'press_logo_mbw.png'],
@@ -4174,11 +4201,13 @@
       5: {
         stageLayout: true,     // scroll-scene layout — delete this line to go back to the regular page
         hero: 'tiktok_sbb_hero.mp4',   // banner video (was Tiktok_01.jpg)
-        title: 'TIKTOK :: SUPPORT BLACK BUSINESSES',
-        breadcrumb: 'TIKTOK :: SUPPORT BLACK BUSINESSES',
+        title: "TIKTOK :: SUPPORT BLACK BUSINESSES",
+        breadcrumb: "TIKTOK :: SUPPORT BLACK BUSINESSES",
         artist: '',
         collaborators: '',
-        description: 'A program built by TikTok to support and uplift the Black excellence of entrepreneurs, innovators, and small business owners nationwide on the platform.',
+        description: "Developed to empower Black entrepreneurs nationwide, TikTok\u2019s Support Black Businesses initiative connected business owners with the knowledge, visibility and resources to grow on the platform. We built the program\u2019s creative identity from the ground up, spanning branding, documentary filmmaking, out-of-home advertising, digital experiences, merchandise and strategic presentations that helped secure $500,000 in internal funding to support the initiative.",
+        credits: ["Client: TikTok", "Head of Creative \u2014 Support Black Businesses: David Maxwell", "Creative Contributions: Creative Strategy, Program Development, Brand Identity, Art Direction, Film Direction, Copywriting, Graphic Design, Animation, Videography, Film Editing"],
+        roles: ["Head of Creative"],
         execution: 'Categories: Creative Direction, Art Direction, Strategy, Design, Copywriting, Animation, Photography, Edit',
         press: '',
         pressLogos: ['press_logo_adweek.png', 'press_logo_nbcnews.png', 'press_logo_smt.png'],
@@ -4199,11 +4228,13 @@
       6: {
         stageLayout: true,     // scroll-scene layout — delete this line to go back to the regular page
         hero: 'TikTokNike_01.jpg',
-        title: 'NIKE :: PLAY NEW',
-        breadcrumb: 'NIKE :: PLAY NEW',
+        title: "NIKE :: PLAY NEW",
+        breadcrumb: "NIKE :: PLAY NEW",
         artist: '',
         collaborators: '',
-        description: 'Amid TikTok\'s surge in popularity, NIKE sought to bring its expansive brand to the platform in an engaging manner, expanding upon its "Play New" campaign centered on everyday individuals rather than athletic icons. The campaign\'s core narrative shifted focus from winning and triumph to embracing failure.',
+        description: "Leveraging Nike\u2019s global Play New campaign, we led the creative strategy behind the brand\u2019s onboarding onto TikTok, developing a platform-native approach to effectively introduce Nike to its audience. By translating the campaign\u2019s message of rediscovering the joy of sport into creator-led storytelling, participatory formats and social-first content, we established a strategic framework for how Nike could authentically engage with the TikTok community beyond traditional advertising.",
+        credits: ["Client: Nike / TikTok", "Lead Creative Strategist: David Maxwell", "Creative Contributions: Brand Onboarding, Creative Strategy, Campaign Development, Platform Strategy, Creator Strategy, Social Storytelling"],
+        roles: ["Lead Creative Strategist"],
         execution: 'Role: Strategist, Art Director, Designer',
         press: '',
         pressLogos: ['press_logo_marketingweek.png', 'press_logo_linkedin.png', 'press_logo_nypost.png'],
@@ -4239,6 +4270,7 @@
         artist: '',
         collaborators: '',
         description: 'In celebration of the Los Angeles Rams going to the Super Bowl, NIKE teamed up with LA institution Randy\u2019s Donuts, transforming the location into a blue and yellow "LA Rams Donuts" that sparked excitement and shareable moments amongst Angelinos, the media and fans.',
+        roles: ["Creative", "Activation"],
         execution: 'Role: Art Director, Designer, Editor',
         press: '',
         pressLogos: ['press_logo_adage.png', 'press_logo_telemundo.png', 'press_logo_eater.png', 'press_logo_latimes.png'],
@@ -4264,6 +4296,7 @@
         artist: '',
         collaborators: '',
         description: 'LA CLEANIC is a high end apparel brand created by 2 brothers, C\u00e9dric & David Maxwell. In 2016, what started as a passion project to honor the legacy of their late father, Dr. Maxwell, owner of "Clinic Maxwell", became a challenge to offer design-conscious pieces and innovative experiences. The brand aims at being multidisciplinary.',
+        roles: ["Founder", "Designer", "Creative Director"],
         execution: 'Role: Founder, Designer, Creative Director',
         press: '',
         extendedTeam: 'Brian Hart<br>Taoheed Bayo<br>Aline Spencer',
@@ -4281,11 +4314,13 @@
         wheelHeroFit: 'width', // header video at 100% width, uncropped (delete for full-screen crop)
         wheelOpenerScroll: true, // description scrolls normally; the wheel starts after it (delete for fly-away)
         hero: 'Airbnb_month_intro.mp4',
-        title: 'AIRBNB :: EXPERIENCES',
-        breadcrumb: 'AIRBNB :: EXPERIENCES',
+        title: "AIRBNB :: EXPERIENCES",
+        breadcrumb: "AIRBNB :: EXPERIENCES",
         artist: '',
         collaborators: '',
-        description: 'Airbnb Experiences marked the launch of a new chapter for the platform, shifting the conversation from where people stay to how they experience a destination. With no creative playbook in place, we partnered with Airbnb to help shape the visual language and social strategy from the ground up.',
+        description: "Exploring how local expertise and human connection can transform the way people travel, we developed social-first storytelling for Airbnb Experiences across Los Angeles, London, Paris and Rome. Through firsthand participation and on-the-ground production, we captured experiences from the perspective of the traveler, translating intimate, unexpected and memorable encounters into content designed to inspire curiosity, discovery and participation.",
+        credits: ["Client: Airbnb", "Creative Lead: David Maxwell", "Creative Contributions: Creative Development, Content Strategy, Field Production, Videography, Photography, Film Editing"],
+        roles: ["Creative Lead"],
         execution: 'Role: Creative Direction, Strategy, Social, Capture, Edit.<br><br>Our team traveled internationally to cast hosts, develop concepts, direct productions, and oversee post production across Europe and beyond.<br><br>Working alongside local talent and cross functional teams, we transformed real moments into social first content engineered for reach, engagement, and cultural relevance. More than a campaign, the work established a scalable creative system that could evolve alongside the Experiences platform.',
         press: '',
         extendedTeam: 'Molly Fleet<br>Ryan Lee<br>Stephanie Gocke<br>Alissa Tohyama<br>Niko Papadimitriou<br>Brian McCormarck',
@@ -4306,11 +4341,13 @@
       10: {
         stageLayout: true,     // scroll-scene layout (same as Airbnb) — delete this line to go back to the regular page
         hero: 'EIT_hero.mp4',   // highlight film (was EIT_hero.jpg)
-        title: 'LUKA DON\u010cI\u0106 :: EVERYTHING IT TAKES',
-        breadcrumb: 'LUKA DON\u010cI\u0106 :: EVERYTHING IT TAKES',
+        title: "LUKA DON\u010cI\u0106 :: EVERYTHING IT TAKES",
+        breadcrumb: "LUKA DON\u010cI\u0106 :: EVERYTHING IT TAKES",
         artist: 'LUKA DON\u010cI\u0106',
         collaborators: 'TEAM SLOVENIA, FIBA',
-        description: 'A real time docu-series following Team Slovenia, led by global superstar, Luka Don\u010di\u0107, during the 2023 FIBA Basketball World Cup from their hometown, to Spain, Japan and the Philippines.',
+        description: "Following Luka Don\u010di\u0107 throughout the 2023 FIBA Basketball World Cup in Japan and the Philippines, we helped develop a real-time documentary series offering an intimate perspective on the athlete beyond the court. Across 29 episodes, the project combined documentary filmmaking, personal storytelling and real-time content production, bringing audiences closer to the physical and emotional demands of competing on the world stage. The series received coverage from Variety and Sports Illustrated.",
+        credits: ["Client: 77X / Luka Don\u010di\u0107", "Creative Lead: David Maxwell", "Creative Contributions: Creative Strategy, Art Direction, Narrative Development, Copywriting, Design, Film Editing, Digital Storytelling"],
+        roles: ["Creative Lead"],
         execution: 'Categories: Art Direction, Strategy, Design, Edit, Social<br>Brand Identity<br>29 Short Form Episodes',
         press: '',
         pressLogos: ['press_logo_variety.png', 'press_logo_si.png', 'press_logo_imdb.png', 'press_logo_barstool.png', 'press_logo_thesun.png'],
@@ -4376,11 +4413,13 @@
       11: {
         stageLayout: true,     // scroll-scene layout — delete this line to go back to the regular page
         hero: 'lukafoundation_hero.mp4',   // was thumbnail_12.jpg
-        title: 'THE LUKA DON\u010cI\u0106 FOUNDATION :: INSIDE YOUTH BASKETBALL',
-        breadcrumb: 'THE LUKA DON\u010cI\u0106 FOUNDATION :: INSIDE YOUTH BASKETBALL',
+        title: "LUKA DON\u010cI\u0106 FOUNDATION :: INSIDE YOUTH BASKETBALL",
+        breadcrumb: "LUKA DON\u010cI\u0106 FOUNDATION :: INSIDE YOUTH BASKETBALL",
         artist: '',
         collaborators: 'THE LUKA DON\u010cI\u0106 FOUNDATION, 77X',
-        description: 'The Luka Don\u010di\u0107 Foundation launched Inside Youth Basketball, a first of its kind study examining youth basketball across the U.S. and Balkans. Built from six months of research, the initiative explored how an increasingly competitive system is changing young people\u2019s relationship with the game and introduced a new vision centered on joy, creativity, confidence, and character.<br><br>Working alongside 77X, Drgnfleye supported the digital launch of the initiative through social content, website assets, and creative strategy, helping translate the Foundation\u2019s research into clear and engaging touchpoints for a broader audience.',
+        description: "Built on six months of research across the United States and the Balkans, Inside Youth Basketball examined how an increasingly competitive system is reshaping young people\u2019s relationship with the game. Working alongside 77X, we helped translate the Foundation\u2019s research into a physical report, and accessible digital storytelling, extending the initiative\u2019s visual language across social and web while advocating for a future rooted in joy, creativity, confidence and character.",
+        credits: ["Client: Luka Don\u010di\u0107 Foundation / 77X", "Creative Lead: David Maxwell", "Creative Contributions: Creative Strategy, Art Direction, Digital Storytelling, Social Creative, Web Creative"],
+        roles: ["Creative Lead"],
         execution: 'Drgnfleye developed social content and website assets supporting the launch of Inside Youth Basketball, translating key findings and ideas from the research into accessible digital content.<br><br>Working within a larger multidisciplinary team spanning research, strategy, design, photography, illustration, and production, our role focused on extending the initiative\u2019s visual language across the Foundation\u2019s digital presence and helping bring the research to a broader audience.',
         press: '',
         extendedTeam: '77x<br>Chris Eyerman<br>Ashley Heish<br>Entity Films<br>Even/Odd',
@@ -4409,11 +4448,13 @@
         stageLayout: true,     // scroll-scene layout (same as Airbnb) — delete this line to go back to the wheel layout
         wheelLayout: true, // full-screen opener + ferris-wheel scroll — delete this line to revert
         hero: 'indiashawn_hero.mp4',   // Vantashow reel (was indiashawn_disney_thumb.jpg)
-        title: 'INDIA SHAWN :: SUBJECT TO CHANGE',
-        breadcrumb: 'INDIA SHAWN :: SUBJECT TO CHANGE',
+        title: "INDIA SHAWN :: GOOD INTENTIONS",
+        breadcrumb: "INDIA SHAWN :: GOOD INTENTIONS",
         artist: 'INDIA SHAWN',
         collaborators: 'DISNEY MUSIC, HOLLYWOOD RECORDS',
-        description: 'We were brought in by Disney\u2019s Hollywood Records to create a complete brand reset for India Shawn around her Subject To Change era.<br><br>The objective was to introduce a visual and digital identity that felt entirely new for India, creating a clear departure from what audiences had seen before while remaining authentic to her intimate, soulful sound and point of view.',
+        description: "In partnership with Hollywood Records, we spearheaded the creative repositioning of India Shawn, developing an artistic identity rooted in the emotional duality of Good Intentions. Balancing vulnerability with confidence, we built an evolving visual world spanning brand identity, artwork, photography, narrative films, digital campaigns and live visuals. The collaboration brought creative direction and digital strategy under one unified vision throughout the album rollout.",
+        credits: ["Client: Disney / Hollywood Records", "Creative Direction &amp; Film Direction: David Maxwell", "Creative Contributions: Artist Positioning, Creative Strategy, Brand Identity, Art Direction, Screenwriting, Photography, Graphic Design, Editing, Digital Strategy, Stage Design"],
+        roles: ["Creative Direction", "Film Direction"],
         execution: '<strong>Creative Direction / Creative Social / Film / Photography / Design / Digital / Campaign Strategy</strong><br><br>We led creative direction and execution across the rollout, spanning original film concepts, photography, design, editing, promotional creative and social-first storytelling.<br><br>Alongside hero campaign work, we developed weekly content calendars, recurring social formats and fan-facing activations, translating the brand reset into an always-on presence rather than a collection of isolated releases.<br><br>The rollout expanded through community-driven ideas including a SoundCloud AMA, duet activations, fan contests and experiential concepts, creating additional ways for audiences to participate in the era.<br><br>We also designed and built India Shawn\u2019s website, extending the new identity beyond social into a dedicated digital home.<br><br>Across the project, creative direction, execution and social strategy worked as one system, giving Subject To Change a distinct visual identity while establishing a new chapter for India as an artist.',
         impact: 'Complete Artist Brand Reset<br>5+ Single Campaigns<br>Ongoing Creative Social Strategy<br>Weekly Content Programming<br>Custom Artist Website<br>Fan + Community Activations',
         press: '',
@@ -4458,12 +4499,14 @@
       13: {
         stageLayout: true,     // scroll-scene layout — delete this line to go back to the regular page
         hero: 'alexisley_hero.mp4',   // WTCS trailer (was alexisley_portrait_thumb.jpg)
-        title: 'ALEX ISLEY :: WHEN THE CITY SLEEPS',
-        breadcrumb: 'ALEX ISLEY :: WHEN THE CITY SLEEPS',
+        title: "ALEX ISLEY :: WHEN THE CITY SLEEPS",
+        breadcrumb: "ALEX ISLEY :: WHEN THE CITY SLEEPS",
         artist: 'ALEX ISLEY',
         collaborators: 'WARNER RECORDS, FREE LUNCH RECORDS',
         honor: '2027 GRAMMY NOMINEE \u2014 BEST R&amp;B ALBUM',   // red line under the title
-        description: 'DRGNFLEYE led creative direction and brand development for Alex Isley\u2019s Grammy-nominated major-label debut, <em>When The City Sleeps</em>, in collaboration with Warner Records and Free Lunch Records.<br><br>As the daughter of Ernie Isley of the legendary Isley Brothers, Alex carries a rich musical legacy while forging a distinct identity of her own. Rooted in the intimacy of late nights and the atmosphere of Los Angeles, the campaign introduced a refined visual world that honored her lineage while embracing her evolution as an artist, preserving the warmth, sophistication, and vulnerability that define her music.',
+        description: "For Alex Isley\u2019s Grammy-nominated album When The City Sleeps, we developed a cinematic visual world inspired by Los Angeles after dark, dream states and the artistic legacy of the Isley Brothers. Leading the campaign\u2019s creative vision from conception through execution, we established a cohesive identity across album artwork, photography, music videos, digital storytelling and live performances, including Apple Music and The Jennifer Hudson Show.",
+        credits: ["Client: Warner Records", "Creative Direction &amp; Film Direction: David Maxwell", "Creative Contributions: Creative Strategy, Concept Development, Art Direction, Photography, Graphic Design, Album Artwork, Stage Design"],
+        roles: ["Creative Direction", "Film Direction"],
         execution: 'DRGNFLEYE developed and directed a cohesive creative world spanning album artwork, visual identity, photography, music videos, digital content, campaign assets, and live performance environments.<br><br>From intimate portraits to cinematic storytelling, each expression expanded the album\u2019s nighttime narrative while maintaining a consistent aesthetic across platforms and formats.',
         impact: '<strong>2027 GRAMMY NOMINATION \u2014 BEST R&amp;B ALBUM</strong><br><br><em>When The City Sleeps</em> earned a nomination for Best R&amp;B Album at the 69th Annual Grammy Awards, marking a significant milestone in Alex Isley\u2019s career and the album campaign.<br><br>DRGNFLEYE helped shape the visual identity and creative expression surrounding the acclaimed release, establishing a cohesive world across recorded music, film, design, and live performance.',
         press: '',
@@ -4497,11 +4540,13 @@
         stageLayout: true,     // scroll-scene layout — delete this line to go back to the regular page
         stageFilmLabel: 'HERO SPOT', stageFilmTitle: 'Hero Spot',
         hero: 'redbull_hero.png',
-        title: 'RED BULL :: DANCE BRACKET REEL',
-        breadcrumb: 'RED BULL :: DANCE BRACKET REEL',
+        title: "RED BULL :: BRACKET REEL",
+        breadcrumb: "RED BULL :: BRACKET REEL",
         artist: '',
         collaborators: 'RED BULL',
-        description: 'The Red Bull Bracket Reel is a university dance video competition featuring a bracket-style format where teams submit their best edits. Three expert judges evaluate each video, while fans vote for their favorites to advance.',
+        description: "Red Bull Bracket Reel transformed competitive dance into a nationwide, user-generated tournament for university students, judged by renowned choreographers. We helped establish the competition\u2019s visual identity and bring the format to life across campaign films, digital platforms, merchandise, paid media and a live televised finale, creating a cohesive brand experience that connected dance, competition and audience participation.",
+        credits: ["Client: Red Bull", "Primary Creative: David Maxwell", "Creative Contributions: Visual Identity, Art Direction, Graphic Design, Campaign Development, Digital Production, Live Production"],
+        roles: ["Primary Creative"],
         execution: 'Categories: Art Direction, Production<br>Front End Web Design<br>Logo<br>Hero Spot & Promotional Videos<br>Welcome Kits',
         press: '',
         extendedTeam: 'Kevin Iverson',
@@ -4520,11 +4565,13 @@
       15: {
         stageLayout: true,     // scroll-scene layout — delete this line to go back to the regular page
         hero: 'alissia_paak_hero_02.mp4',   // new banner (Nov 2026; was alissia_paak_hero.mp4)
-        title: 'ALISSIA X ANDERSON .PAAK :: CAN\u2019T GET ENOUGH',
-        breadcrumb: 'ALISSIA X ANDERSON .PAAK :: CAN\u2019T GET ENOUGH',
+        title: "ALISSIA :: CAN\u2019T GET ENOUGH",
+        breadcrumb: "ALISSIA :: CAN\u2019T GET ENOUGH",
         artist: 'ALISSIA',
         collaborators: 'ANDERSON .PAAK, K-POPS!',
-        description: 'Following our work establishing Alissia\u2019s visual world, Drgnfleye returned to support \u201cCan\u2019t Get Enough,\u201d her collaboration with Anderson .Paak from the soundtrack to Anderson\u2019s feature film K-POPS!.<br><br>The release represented another step forward for Alissia as a front-facing artist, placing her alongside one of contemporary music\u2019s most recognizable multi-hyphenates while introducing her to a broader global audience.',
+        description: "Created for Alissia\u2019s collaboration with Anderson .Paak on the soundtrack of his Netflix film K-Pops!, the campaign bridged the record\u2019s retro musical influences with a contemporary visual identity. We developed a distinct creative language across film, typography, motion and digital content, connecting the single\u2019s release to the film\u2019s larger entertainment universe.",
+        credits: ["Client: Netflix", "Artists: Alissia, Anderson .Paak", "Creative Direction &amp; Film Direction: David Maxwell", "Creative Contributions: Concept Development, Art Direction, Graphic Design, Film Editing, Motion Design"],
+        roles: ["Creative Direction", "Film Direction"],
         execution: 'Drgnfleye developed creative and visual assets surrounding the release, translating the energy of \u201cCan\u2019t Get Enough\u201d into a cohesive campaign that could live across Alissia\u2019s growing artist ecosystem.<br><br>The work connected the single, the film, and Alissia\u2019s broader visual identity\u2014using the visibility of the Anderson .Paak collaboration as an opportunity to continue positioning her not simply as an acclaimed producer, but as an artist with a distinct world of her own.',
         press: '',
         extendedTeam: 'Park Avenue Artists',
@@ -4546,11 +4593,13 @@
       16: {
         stageLayout: true,     // scroll-scene layout — delete this line to go back to the regular page
         hero: 'pussinboots_hero.png',
-        title: 'DREAMWORKS :: SHREK: PUSS IN BOOTS',
-        breadcrumb: 'DREAMWORKS :: SHREK: PUSS IN BOOTS',
+        title: "DREAMWORKS :: PUSS IN BOOTS",
+        breadcrumb: "DREAMWORKS :: PUSS IN BOOTS",
         artist: '',
         collaborators: 'DREAMWORKS, ANTONIO BANDERAS',
-        description: 'Immerse TikTok into Shrek\u2019s Puss in Boots universe, by creating an experience that sparks excitement for the long-awaited return of everyone\u2019s favorite cat.',
+        description: "Drawing from the humor, personality and imaginative universe of Puss in Boots, we developed digital creative that extended the film\u2019s storytelling beyond the screen, translating its distinctive characters and visual language into content designed to connect with audiences across digital platforms.",
+        credits: ["Client: DreamWorks / Universal Pictures", "Creative Contributions \u2014 David Maxwell: Digital Campaign Creative"],
+        roles: ["Digital Campaign Creative"],
         execution: '<strong>Role: Art Director, Writer & Strategist</strong><br><br>TikTok Hashtag Challenge',
         press: '',
         pressLogos: ['press_logo_buzzfeed.png', 'press_logo_shorty.png', 'press_logo_variety.png'],
@@ -4585,11 +4634,13 @@
         stageLayout: true,     // scroll-scene layout — delete this line to go back to the regular page
         stageImagesLabel: 'STORIES', stageImagesTitle: 'Stories',
         hero: 'fbstories_hero.png',
-        title: 'FACEBOOK :: STORIES',
-        breadcrumb: 'FACEBOOK :: STORIES',
+        title: "FACEBOOK :: STORIES",
+        breadcrumb: "FACEBOOK :: STORIES",
         artist: '',
         collaborators: 'FACEBOOK',
-        description: 'To support the launch of Facebook Stories, the objective was to craft informative and educational advertisements encouraging users to share more and utilize the new platform authentically. We aimed to generate captivating content that grabbed attention by transforming ordinary moments into enjoyable, shareable experiences.',
+        description: "To introduce Facebook Stories, we developed approachable, platform-native creative that encouraged people to share everyday moments in new ways. Translating an emerging product feature into relatable human behavior, the campaign helped demonstrate the value of spontaneous, expressive storytelling through digital assets that became some of the platform\u2019s strongest-performing creative at the time.",
+        credits: ["Client: Facebook", "Design &amp; Digital Production: David Maxwell", "Creative Contributions: Campaign Creative, Digital Design, Digital Production"],
+        roles: ["Design", "Digital Production"],
         execution: '<strong>Role: Designer & Digital Producer</strong><br><br>Produced 57 videos across 14 shoots within a span of 6 months, many of which landed in the top performance percentile, surpassing many of the other Stories content previously created on the platform.',
         press: '',
         extendedTeam: 'Kevin Iverson',
@@ -4617,8 +4668,10 @@
         breadcrumb: 'LUKA DON\u010cI\u0106 :: LIL LUKA\u2019S HEARTBREAK FACTORY',
         artist: 'LUKA DON\u010cI\u0106',
         collaborators: '77X',
-        description: 'Debuting during NBA All-Star Weekend, Lil Luka\u2019s Heartbreak Factory brought 77X\u2019s original entertainment universe to life through an immersive experience combining basketball, gaming, collectibles and commerce. Leading the creative direction of the e-commerce social rollout, we extended the experience beyond its physical footprint through digital storytelling, product-focused creative and social content, connecting the merchandise to the larger world of Lil Luka.',
-        execution: '<strong>Client: 77X / Luka Don\u010di\u0107</strong><br><strong>Creative Direction \u2014 E-commerce &amp; Social Rollout: David Maxwell</strong><br><br>Creative Contributions: Campaign Strategy, Concept Development, Art Direction, Product Storytelling, Digital Creative, Social Creative',
+        description: "Debuting during NBA All-Star Weekend, Lil Luka\u2019s Heartbreak Factory brought 77X\u2019s original entertainment universe to life through an immersive experience combining basketball, gaming, collectibles and commerce. Leading the creative direction of the e-commerce social rollout, we extended the experience beyond its physical footprint through digital storytelling, product-focused creative and social content, connecting the merchandise to the larger world of Lil Luka.",
+        credits: ["Client: 77X / Luka Don\u010di\u0107", "Creative Direction \u2014 E-commerce &amp; Social Rollout: David Maxwell", "Creative Contributions: Campaign Strategy, Concept Development, Art Direction, Product Storytelling, Digital Creative, Social Creative"],
+        roles: ["Creative Direction"],
+        execution: '',
         press: '',
         extendedTeam: '',
         strategy: '',
@@ -4993,24 +5046,24 @@
     }
 
     const PROJECTS = [
-      { img: 'alissia_logo_thumb.png', title: 'ALISSIA :: HYPNOTIC NIGHTS', sub: 'Art Direction · Campaign',          project: 0, hoverImg: 'thumbnail_01.jpg' },
+      { img: 'alissia_logo_thumb.png', title: "ALISSIA :: HYPNOTIC NIGHTS", sub: 'Art Direction · Campaign',          project: 0, hoverImg: 'thumbnail_01.jpg' },
       { img: 'rosedale_logo_thumb.png', title: 'JLL :: ROSEDALE CENTER',  sub: 'Creative Direction · Experiential', project: 1, hoverImg: 'thumbnail_02.jpg', hidden: true },
-      { img: 'lincolncenter_logo_thumb.png', title: 'A.I.M. :: 20TH ANNIVERSARY', sub: 'Creative Director · Editor · Designer', project: 2, hoverImg: 'thumbnail_03.jpg', hidden: true },
+      { img: 'lincolncenter_logo_thumb.png', title: "LINCOLN CENTER :: NYC BALLET", sub: 'Creative Director · Editor · Designer', project: 2, hoverImg: 'thumbnail_03.jpg', hidden: true },
       { img: 'slowburn_logo_thumb.png', title: 'BABY ROSE & BADBADNOTGOOD :: SLOW BURN',       sub: 'Director · Creative Director · Writer',  project: 3, hoverImg: 'thumbnail_04.jpg', hidden: true },
-      { img: 'unitedmasters_logo_thumb.png', title: 'UNITED MASTERS :: THE FUTURE OF MUSIC', sub: 'Creative Strategy · Creative Direction · Production · Editing',  project: 4, hoverImg: 'thumbnail_05.jpg', hidden: true },
-      { img: 'tiktok_sbb_logo_thumb.png', title: 'TIKTOK :: SUPPORT BLACK BUSINESSES', sub: 'Creative Director · Art Director',  project: 5, hoverImg: 'thumbnail_06.jpg', hidden: true },
-      { img: 'nike_logo_thumb.png', title: 'NIKE :: PLAY NEW', sub: 'Strategist · Art Director',      project: 6, hoverImg: 'thumbnail_07.jpg', archived: true },
+      { img: 'unitedmasters_logo_thumb.png', title: "UNITEDMASTERS :: THE FUTURE OF INDEPENDENT MUSIC", sub: 'Creative Strategy · Creative Direction · Production · Editing',  project: 4, hoverImg: 'thumbnail_05.jpg', hidden: true },
+      { img: 'tiktok_sbb_logo_thumb.png', title: "TIKTOK :: SUPPORT BLACK BUSINESSES", sub: 'Creative Director · Art Director',  project: 5, hoverImg: 'thumbnail_06.jpg', hidden: true },
+      { img: 'nike_logo_thumb.png', title: "NIKE :: PLAY NEW", sub: 'Strategist · Art Director',      project: 6, hoverImg: 'thumbnail_07.jpg', archived: true },
       { img: 'nikerams_logo_thumb.png', title: 'NIKE :: L.A. RAMS X RANDY\u2019S DONUTS', sub: 'Creative · Activation',       project: 7, hoverImg: 'thumbnail_08.jpg' },
       { img: 'lacleanic_logo_thumb.png', title: 'LA CLEANIC X DOC MARTENS :: PARIS FASHION WEEK', sub: 'Founder · Designer · Creative Director', project: 8, hoverImg: 'thumbnail_09.jpg' },
-      { img: 'airbnb_logo_thumb.png', title: 'AIRBNB :: EXPERIENCES', sub: 'Creative Direction · Strategy · Social · Capture · Edit', project: 9, hoverImg: 'airbnb_thumb_02.jpg' },
-      { img: 'lukaeit_logo_thumb.png', title: 'LUKA DON\u010cI\u0106 :: EVERYTHING IT TAKES', sub: 'Art Director · Strategist · Writer · Editor · Designer', project: 10, hoverImg: 'thumbnail_11.jpg', hidden: true },
-      { img: 'lukafoundation_logo_thumb.png', title: 'THE LUKA DON\u010cI\u0106 FOUNDATION :: INSIDE YOUTH BASKETBALL', sub: 'Social Content · Website Assets · Creative Strategy', project: 11, hoverImg: 'thumbnail_12.jpg', hidden: true },
-      { img: 'indiashawn_logo_thumb.png', title: 'INDIA SHAWN :: SUBJECT TO CHANGE', sub: 'Creative Director · Director · Editor · Designer', project: 12, hoverImg: 'indiashawn_hover_thumb.jpg' },
-      { img: 'alexisley_logo_thumb.png', title: 'ALEX ISLEY :: WHEN THE CITY SLEEPS', sub: 'Creative Direction · Photography · Design · Video', project: 13, hoverImg: 'alexisley_portrait_thumb.jpg', hidden: true },
-      { img: 'redbull_logo_thumb.png', title: 'RED BULL :: DANCE BRACKET REEL', sub: 'Art Direction · Digital Production · Web Design', project: 14, hoverImg: 'redbull_thumb.jpg' },
-      { img: 'alissia_kpops_logo_thumb.png', title: 'ALISSIA X ANDERSON .PAAK :: CAN\u2019T GET ENOUGH', sub: 'Creative Direction · Campaign Strategy', project: 15, hoverImg: 'alissia_paak_thumb_02.jpg' },
-      { img: 'dreamworks_logo_thumb.png', title: 'DREAMWORKS :: SHREK: PUSS IN BOOTS', sub: 'Art Direction · Writing · Strategy', project: 16, hoverImg: 'pussinboots_thumb_02.jpg' },
-      { img: 'fbstories_logo_thumb.png', title: 'FACEBOOK :: STORIES', sub: 'Designer · Digital Producer', project: 17, hoverImg: 'fbstories_thumb_03.jpg', archived: true },
+      { img: 'airbnb_logo_thumb.png', title: "AIRBNB :: EXPERIENCES", sub: 'Creative Direction · Strategy · Social · Capture · Edit', project: 9, hoverImg: 'airbnb_thumb_02.jpg' },
+      { img: 'lukaeit_logo_thumb.png', title: "LUKA DON\u010cI\u0106 :: EVERYTHING IT TAKES", sub: 'Art Director · Strategist · Writer · Editor · Designer', project: 10, hoverImg: 'thumbnail_11.jpg', hidden: true },
+      { img: 'lukafoundation_logo_thumb.png', title: "LUKA DON\u010cI\u0106 FOUNDATION :: INSIDE YOUTH BASKETBALL", sub: 'Social Content · Website Assets · Creative Strategy', project: 11, hoverImg: 'thumbnail_12.jpg', hidden: true },
+      { img: 'indiashawn_logo_thumb.png', title: "INDIA SHAWN :: GOOD INTENTIONS", sub: 'Creative Director · Director · Editor · Designer', project: 12, hoverImg: 'indiashawn_hover_thumb.jpg' },
+      { img: 'alexisley_logo_thumb.png', title: "ALEX ISLEY :: WHEN THE CITY SLEEPS", sub: 'Creative Direction · Photography · Design · Video', project: 13, hoverImg: 'alexisley_portrait_thumb.jpg', hidden: true },
+      { img: 'redbull_logo_thumb.png', title: "RED BULL :: BRACKET REEL", sub: 'Art Direction · Digital Production · Web Design', project: 14, hoverImg: 'redbull_thumb.jpg' },
+      { img: 'alissia_kpops_logo_thumb.png', title: "ALISSIA :: CAN\u2019T GET ENOUGH", sub: 'Creative Direction · Campaign Strategy', project: 15, hoverImg: 'alissia_paak_thumb_02.jpg' },
+      { img: 'dreamworks_logo_thumb.png', title: "DREAMWORKS :: PUSS IN BOOTS", sub: 'Art Direction · Writing · Strategy', project: 16, hoverImg: 'pussinboots_thumb_02.jpg' },
+      { img: 'fbstories_logo_thumb.png', title: "FACEBOOK :: STORIES", sub: 'Designer · Digital Producer', project: 17, hoverImg: 'fbstories_thumb_03.jpg', archived: true },
       { img: 'lilluka_hero.jpg', title: 'LUKA DON\u010cI\u0106 :: LIL LUKA\u2019S HEARTBREAK FACTORY', sub: 'Creative Direction · E-commerce & Social Rollout', project: 18, hoverImg: 'lilluka_hero.jpg', hidden: true },
     ];
     const galleryEl  = document.getElementById('gallery');
@@ -5662,7 +5715,7 @@
 
       const T = {};
       // opening screen holds while its description lights up word by word, then flies off
-      const descWords = (stageParas(d.description).join(' ').replace(/<[^>]+>/g, ' ').match(/\S+/g) || []).length;
+      const descWords = ((stageParas(d.description).join(' ') + ' ' + (d.credits || []).join(' ')).replace(/<[^>]+>/g, ' ').match(/\S+/g) || []).length;
       T.descOut = 0.9 + Math.min(0.9, descWords / 140);
       // THE WORK (the flying gallery) plays first, straight after the opening screen;
       // the text / film / picture scenes follow it.
@@ -5732,7 +5785,9 @@
               <h2 id="lb-title">${titleHTML(d.title)}</h2>
               ${sub ? `<div class="lbs-sub">${sub}</div>` : ''}
               ${d.honor ? `<div class="lbs-honor">${d.honor}</div>` : ''}
-              ${P.desc.length ? `<span class="lbs-beat-label">Description</span>${P.desc[0]}` : ''}
+              ${(d.roles || []).length ? `<div class="lbs-pills">${d.roles.map(r => `<span class="lbs-pill">${r}</span>`).join('')}</div>` : ''}
+              ${P.desc.length ? `<span class="lbs-ov-label">Overview</span><div class="lbs-ov">${P.desc[0]}</div>` : ''}
+              ${(d.credits || []).length ? `<div class="lbs-credits">${d.credits.join('<br>')}</div>` : ''}
               <button class="lbs-down" type="button" aria-label="Scroll down"><span aria-hidden="true"></span></button>
             </div>
             ${P.beats.map(b => {
@@ -5873,7 +5928,7 @@
         const nodes = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         while (tw.nextNode()) {
           const n = tw.currentNode;
-          if (!n.nodeValue.trim() || n.parentElement.closest('h2, .lbs-sub, .lbs-honor, .lbs-beat-label, button')) continue;
+          if (!n.nodeValue.trim() || n.parentElement.closest('h2, .lbs-sub, .lbs-honor, .lbs-beat-label, .lbs-pill, .lbs-ov-label, button')) continue;
           nodes.push(n);
         }
         const words = [];
@@ -6873,7 +6928,7 @@
         [0,  'Amazon Music', 'Amazon Music x Alissia, Nile Rodgers, Earthgang :: “Hypnotic Nights”'],
         [15, 'Netflix', 'Netflix x Alissia & Anderson .Paak :: “Can’t Get Enough”'],
         [3,  'Secretly Group', 'Secretly Group x Baby Rose & BADBADNOTGOOD :: “Slow Burn”'],
-        [12, 'Disney Music', 'Disney Music x India Shawn :: “Subject To Change”'] ] },
+        [12, 'Disney Music', 'Hollywood Records x India Shawn :: “Good Intentions”'] ] },
       { id: 'brands', label: 'Brands & Campaigns', items: [
         [17, 'Facebook', 'Facebook :: Stories Launch'],
         [10, 'Luka Dončić', 'Luka Dončić :: “Everything It Takes” Documentary'],
