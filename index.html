@@ -7069,6 +7069,15 @@
     }, true);
     window.addEventListener('resize', () => { if (PI.el.classList.contains('open')) { piMeasure(); piFrame(); } });
     if (window.DRG_VIEW === 'index') openIndex();
+    // ?embed&view=project&p=N opens straight on project N (closing it lands on the index, as usual in embed mode)
+    if (window.DRG_VIEW === 'project') {
+      const k = +new URLSearchParams(location.search).get('p');
+      if (!PROJECTS.some(q => q.project === k)) openIndex();
+      else if (isArchived(k) && !(window.drgArchiveUnlocked && window.drgArchiveUnlocked()) && window.drgAskArchive) {
+        // private project: the index sits behind the access-code prompt, so dismissing it lands somewhere
+        openIndex(); window.drgAskArchive((PROJECTS.find(q => q.project === k) || {}).title || '', () => piOpenProject(k));
+      } else openLightbox(k);
+    }
     if (window.DRG_EMBED) { const bv = document.getElementById('bg-video'); if (bv) { bv.removeAttribute('src'); bv.load(); } }
     // both hamburger buttons open this index
     [document.getElementById('lb-list-toggle'), document.getElementById('gallery-list-toggle')].forEach(b => b && b.addEventListener('click', e => {
