@@ -4610,6 +4610,24 @@
         ],
         tiktokEmbed: null,
       },
+      18: {
+        stageLayout: true,     // scroll-scene layout — delete this line to go back to the regular page
+        hero: 'lilluka_hero.jpg',
+        title: 'LUKA DON\u010cI\u0106 :: LIL LUKA\u2019S HEARTBREAK FACTORY',
+        breadcrumb: 'LUKA DON\u010cI\u0106 :: LIL LUKA\u2019S HEARTBREAK FACTORY',
+        artist: 'LUKA DON\u010cI\u0106',
+        collaborators: '77X',
+        description: 'Debuting during NBA All-Star Weekend, Lil Luka\u2019s Heartbreak Factory brought 77X\u2019s original entertainment universe to life through an immersive experience combining basketball, gaming, collectibles and commerce. Leading the creative direction of the e-commerce social rollout, we extended the experience beyond its physical footprint through digital storytelling, product-focused creative and social content, connecting the merchandise to the larger world of Lil Luka.',
+        execution: '<strong>Client: 77X / Luka Don\u010di\u0107</strong><br><strong>Creative Direction \u2014 E-commerce &amp; Social Rollout: David Maxwell</strong><br><br>Creative Contributions: Campaign Strategy, Concept Development, Art Direction, Product Storytelling, Digital Creative, Social Creative',
+        press: '',
+        extendedTeam: '',
+        strategy: '',
+        manifesto: '',
+        video: null,
+        images: [],
+        mosaicImages: [],
+        tiktokEmbed: null,
+      },
     };
 
     // Fallback for projects that don't have detail content filled in yet
@@ -4993,6 +5011,7 @@
       { img: 'alissia_kpops_logo_thumb.png', title: 'ALISSIA X ANDERSON .PAAK :: CAN\u2019T GET ENOUGH', sub: 'Creative Direction · Campaign Strategy', project: 15, hoverImg: 'alissia_paak_thumb_02.jpg' },
       { img: 'dreamworks_logo_thumb.png', title: 'DREAMWORKS :: SHREK: PUSS IN BOOTS', sub: 'Art Direction · Writing · Strategy', project: 16, hoverImg: 'pussinboots_thumb_02.jpg' },
       { img: 'fbstories_logo_thumb.png', title: 'FACEBOOK :: STORIES', sub: 'Designer · Digital Producer', project: 17, hoverImg: 'fbstories_thumb_03.jpg', archived: true },
+      { img: 'lilluka_hero.jpg', title: 'LUKA DON\u010cI\u0106 :: LIL LUKA\u2019S HEARTBREAK FACTORY', sub: 'Creative Direction · E-commerce & Social Rollout', project: 18, hoverImg: 'lilluka_hero.jpg', hidden: true },
     ];
     const galleryEl  = document.getElementById('gallery');
     const galleryWrapEl2 = document.getElementById('gallery-wrap');
@@ -6858,6 +6877,7 @@
       { id: 'brands', label: 'Brands & Campaigns', items: [
         [17, 'Facebook', 'Facebook :: Stories Launch'],
         [10, 'Luka Dončić', 'Luka Dončić :: “Everything It Takes” Documentary'],
+        [18, '77X', '77X x Luka Dončić :: Lil Luka’s Heartbreak Factory'],
         [6,  'Nike', 'Nike :: Play New TikTok Campaign'],
         [14, 'Red Bull', 'Red Bull :: Dance Bracket Reel'],
         [16, 'DreamWorks', 'DreamWorks x Shrek: Puss In Boots'],
@@ -7039,6 +7059,7 @@
     });
     PI.el.querySelector('.pi-img').addEventListener('click', () => { if (PI.list[PI.cur]) piOpenProject(PI.list[PI.cur][0]); });
     PI.el.querySelector('.pi-img').style.cursor = 'pointer';
+    PI.el.querySelector('.pi-img').setAttribute('aria-label', 'Open project');
     document.addEventListener('keydown', e => {
       if (!PI.el.classList.contains('open')) return;
       if (e.key === 'Escape') { e.stopImmediatePropagation(); piDismiss(); }
