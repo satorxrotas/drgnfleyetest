@@ -7008,13 +7008,21 @@
     const piDismiss = () => { if (window.DRG_EMBED) window.drgEmbedClose(); else closeIndex(); };
     PI.el.querySelector('.pi-close').addEventListener('click', piDismiss);
     PI.tabs.addEventListener('click', e => { const t = e.target.closest('.pi-tab'); if (t) piBuild(t.dataset.cat); });
-    // mouse wheel / trackpad rolls the list, then it settles on the nearest name
+    // mouse wheel / trackpad: snaps name to name — every ~70px of scroll steps exactly one name and
+    // locks it in the middle (a mouse notch = one name; a trackpad's glide keeps stepping until it dies out)
     PI.wheel.addEventListener('wheel', e => {
       e.preventDefault();
-      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-      PI.target = Math.max(0, Math.min(PI.list.length - 1, PI.target + dy / 110));
-      if (!PI.raf) PI.raf = requestAnimationFrame(piFrame);
-      clearTimeout(PI.snapT); PI.snapT = setTimeout(() => piGo(Math.round(PI.target)), 140);
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+      const now = performance.now();
+      if (now - (PI.wheelT || 0) > 220) PI.acc = 0;           // a fresh gesture starts from zero
+      PI.wheelT = now;
+      PI.acc = (PI.acc || 0) + dy;
+      const STEP = 70;
+      if (Math.abs(PI.acc) >= STEP || (Math.abs(dy) >= 50 && Math.abs(PI.acc) >= 30)) {   // big single notches count straight away
+        const n = Math.sign(PI.acc) * Math.max(1, Math.floor(Math.abs(PI.acc) / STEP));
+        PI.acc -= n * STEP; if (Math.sign(PI.acc) !== Math.sign(n)) PI.acc = 0;
+        piGo(Math.round(PI.target) + n);
+      }
     }, { passive: false });
     // drag (touch or mouse) to roll it
     PI.wheel.addEventListener('pointerdown', e => {
@@ -7027,7 +7035,8 @@
       D.moved = true;
       const now = performance.now();
       D.v = (e.clientY - D.ly) / Math.max(1, now - D.t); D.t = now; D.ly = e.clientY;
-      PI.target = Math.max(-0.4, Math.min(PI.list.length - 0.6, D.p0 - (e.clientY - D.y0) / (PI.fs * 0.85)));
+      const raw = Math.max(-0.4, Math.min(PI.list.length - 0.6, D.p0 - (e.clientY - D.y0) / (PI.fs * 0.85)));
+      const nr = Math.round(raw); PI.target = nr + (raw - nr) * 0.75 + Math.sign(raw - nr) * Math.pow(Math.abs(raw - nr) * 2, 3) * 0.125;   // names feel 'sticky' near the middle
       PI.pos = PI.target;
       if (!PI.raf) PI.raf = requestAnimationFrame(piFrame);
     });
