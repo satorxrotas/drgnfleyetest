@@ -49,7 +49,7 @@
     .item { position: absolute; top: 50%; left: 0; display: block; background: none; border: 0; padding: 0; margin: 0; cursor: pointer;
       color: #f0ede6; font: 400 var(--fs, 30px)/1 'Cereal', 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap;
       transform-origin: 0 50%; will-change: transform, opacity; transition: color .35s ease; }
-    .item.hl { color: #e10600; }
+    .item.hl, .item.is-cur { color: #e10600; }   /* the selected project always stays red */
     .item:focus { outline: none; }
 
     /* preview: exactly where it is on the live index */
@@ -183,6 +183,18 @@ function frame() {
   if (cur !== W.cur) select(cur);
   if (W.pos !== W.target && !W.drag) W.raf = requestAnimationFrame(frame);
 }
+// with a category on, the wheel only stops on its (red) projects — the white ones are skipped
+const on = t => W.cat === 'all' || LIST[((Math.round(t) % N) + N) % N][3] === W.cat;
+function stepBy(t, n) {               // n stops forward / back from t, counting only highlighted names
+  t = Math.round(t); const dir = Math.sign(n); let left = Math.abs(n);
+  while (left > 0) { t += dir; if (on(t)) left--; }
+  return t;
+}
+function snapOn(t) {                  // the closest highlighted stop to t
+  const r = Math.round(t); if (on(r)) return r;
+  for (let d = 1; d <= N; d++) { const a = Math.round(t + (t >= r ? d : -d)), b = Math.round(t - (t >= r ? d : -d)); if (on(a)) return a; if (on(b)) return b; }
+  return r;
+}
 const kick = () => { if (!W.raf) W.raf = requestAnimationFrame(frame); };
 function go(t) { W.target = t; kick(); }
 // the nearest copy of name i (the wheel loops, so it goes whichever way round is shorter)
@@ -202,7 +214,7 @@ function video(k) {
 }
 function select(i) {
   W.cur = i;
-  W.items.forEach((el, j) => el.setAttribute('aria-selected', j % N === i ? 'true' : 'false'));
+  W.items.forEach((el, j) => { el.setAttribute('aria-selected', j % N === i ? 'true' : 'false'); el.classList.toggle('is-cur', j % N === i); });
   const [k, , full] = LIST[i];
   const next = W.imgs[W.flip ^= 1], prev = W.imgs[W.flip ^ 1];
   next.onload = () => { next.classList.add('is-on'); prev.classList.remove('is-on'); };
@@ -225,7 +237,7 @@ W.el.addEventListener('wheel', e => {
   if (Math.abs(W.acc) >= STEP || (Math.abs(dy) >= 50 && Math.abs(W.acc) >= 30)) {
     const n = Math.sign(W.acc) * Math.max(1, Math.floor(Math.abs(W.acc) / STEP));
     W.acc -= n * STEP; if (Math.sign(W.acc) !== Math.sign(n)) W.acc = 0;
-    go(Math.round(W.target) + n);
+    go(stepBy(W.target, n));
   }
 }, { passive: false });
 // drag to spin it; let go and it coasts, then settles on a name
@@ -245,7 +257,7 @@ addEventListener('pointermove', e => {
 const dragEnd = e => {
   const D = W.drag; if (!D || (e && e.pointerId !== D.id)) return;
   W.drag = null; W.el.classList.remove('is-drag');
-  if (D.moved) { W.justDragged = true; setTimeout(() => { W.justDragged = false; }, 0); go(Math.round(W.pos - D.v * 220 / W.gap)); }
+  if (D.moved) { W.justDragged = true; setTimeout(() => { W.justDragged = false; }, 0); go(snapOn(W.pos - D.v * 220 / W.gap)); }
 };
 addEventListener('pointerup', dragEnd); addEventListener('pointercancel', dragEnd);
 // desktop: resting on a name rolls it to the marker
@@ -254,7 +266,7 @@ W.el.addEventListener('pointermove', e => {
   const L = W.lastPt; if (L && Math.abs(e.clientX - L.x) + Math.abs(e.clientY - L.y) < 4) return;
   W.lastPt = { x: e.clientX, y: e.clientY };
   const it = e.target.closest('.item'); clearTimeout(W.hoverT);
-  if (it) W.hoverT = setTimeout(() => { if (!W.drag) go(nearest(+it.dataset.i)); }, 110);
+  if (it && (W.cat === 'all' || it.classList.contains('hl'))) W.hoverT = setTimeout(() => { if (!W.drag) go(nearest(+it.dataset.i)); }, 110);
 });
 W.el.addEventListener('pointerleave', () => clearTimeout(W.hoverT));
 // click: desktop opens the project; on touch the first tap brings it to the marker, the next opens it
@@ -266,8 +278,8 @@ W.el.addEventListener('click', e => {
 });
 $('.img').addEventListener('click', () => openProject(LIST[W.cur][0]));
 addEventListener('keydown', e => {
-  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); go(Math.round(W.target) + 1); }
-  else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); go(Math.round(W.target) - 1); }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); go(stepBy(W.target, 1)); }
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); go(stepBy(W.target, -1)); }
   else if (e.key === 'Enter') { e.preventDefault(); openProject(LIST[W.cur][0]); }
   else if (e.key === 'Escape') location.href = 'index.html';
 });
