@@ -18,6 +18,7 @@
       font-family: 'Cereal', 'Helvetica Neue', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
     .px { display: inline-block; flex-shrink: 0; background: currentColor; vertical-align: middle;
           -webkit-mask: var(--px) center / contain no-repeat; mask: var(--px) center / contain no-repeat; }
+    .px-right { --px: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%206%205%22%20fill%3D%22%23000%22%20shape-rendering%3D%22crispEdges%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%223%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%224%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%225%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%224%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22/%3E%3C/svg%3E"); width: 18px; height: 15px; }
     .px-x { --px: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%205%205%22%20fill%3D%22%23000%22%20shape-rendering%3D%22crispEdges%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%224%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%220%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22/%3E%3C/svg%3E"); width: 15px; height: 15px; }
     #logo { position: absolute; top: 1.6rem; left: 50%; transform: translateX(-50%); z-index: 5; }
     #logo img { height: 22px; width: auto; display: block; }
@@ -33,7 +34,8 @@
       font: 400 .82rem/1 'Cereal', 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: .01em; text-transform: uppercase; transition: color .2s; }
     .tab:hover, .tab.is-on { color: #f0ede6; }
     .tab .n { color: #e03030; }
-    .tab.is-on::before { content: ''; display: inline-block; width: 6px; height: 6px; background: #e10600; margin: 0 .55em .12em 0; vertical-align: middle; }
+    .tab .px-right { width: .85em; height: .7em; margin: -.12em .5em 0 0; color: #e10600; display: none; }
+    .tab.is-on .px-right { display: inline-block; }
 
     .body { position: absolute; left: 0; right: 0; top: 10rem; bottom: 2rem;
       display: grid; grid-template-columns: minmax(0, 36%) minmax(0, 1fr); align-items: center; column-gap: 3vw; padding: 0 4vw 0 2vw; }
@@ -43,9 +45,9 @@
       -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.35) 9%, #000 30%, #000 70%, rgba(0,0,0,.35) 91%, transparent 100%);
               mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.35) 9%, #000 30%, #000 70%, rgba(0,0,0,.35) 91%, transparent 100%); }
     .wheel.is-drag { cursor: grabbing; }
-    .marker { position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; background: #e10600; z-index: 2; pointer-events: none; }
+    .marker { position: absolute; top: 50%; width: .62em; height: .52em; margin-top: -.26em; font-size: var(--fs, 30px); color: #e10600; z-index: 2; pointer-events: none; }
     .item { position: absolute; top: 50%; left: 0; display: block; background: none; border: 0; padding: 0; margin: 0; cursor: pointer;
-      color: #f0ede6; font: 400 var(--fs, 30px)/1 'Cereal', 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: -.01em; text-transform: none; white-space: nowrap;
+      color: #f0ede6; font: 400 var(--fs, 30px)/1 'Cereal', 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap;
       transform-origin: 0 50%; will-change: transform, opacity; transition: color .35s ease; }
     .item.hl { color: #e10600; }
     .item:focus { outline: none; }
@@ -77,7 +79,7 @@
   <a class="close" href="index.html" aria-label="Back to the site"><i class="px px-x" aria-hidden="true"></i></a>
   <nav class="tabs" aria-label="Type of project"></nav>
   <div class="body">
-    <div class="wheel" tabindex="0" role="listbox" aria-label="Projects"><i class="marker" aria-hidden="true"></i></div>
+    <div class="wheel" tabindex="0" role="listbox" aria-label="Projects"><i class="px px-right marker" aria-hidden="true"></i></div>
     <figure class="prev">
       <div class="img" role="button" aria-label="Open project"><img alt="" /><img alt="" /><video muted loop playsinline preload="none" aria-hidden="true"></video></div>
       <figcaption class="cap"></figcaption>
@@ -129,7 +131,7 @@ W.el.insertAdjacentHTML('beforeend', Array.from({ length: M }, (_, i) => { const
 W.items = [...W.el.querySelectorAll('.item')];
 
 W.tabs.innerHTML = [{ id: 'all', label: 'All', n: N }, ...INDEX_CATS.map(c => ({ id: c.id, label: c.label, n: c.items.length }))]
-  .map(c => `<button type="button" class="tab${c.id === 'all' ? ' is-on' : ''}" data-cat="${c.id}">${c.label} <span class="n">(${c.n})</span></button>`).join('');
+  .map(c => `<button type="button" class="tab${c.id === 'all' ? ' is-on' : ''}" data-cat="${c.id}"><i class="px px-right" aria-hidden="true"></i>${c.label} <span class="n">(${c.n})</span></button>`).join('');
 
 // ALL = every name highlighted red; a category = its names red, the rest white
 function setCat(cat) {
@@ -147,7 +149,7 @@ W.tabs.addEventListener('click', e => { const t = e.target.closest('.tab'); if (
 // ── geometry ─────────────────────────────────────────────────────────────
 function measure() {
   const w = W.el.clientWidth, h = W.el.clientHeight, mob = innerWidth <= 750;
-  W.fs = Math.round(Math.max(16, Math.min(mob ? 22 : 30, w / 15, h / 19)));
+  W.fs = Math.round(Math.max(15, Math.min(mob ? 20 : 28, w / 17, h / 20)));
   W.el.style.setProperty('--fs', W.fs + 'px');
   W.gap = W.fs * 1.18;                     // line spacing along the arc (tight, like the reference)
   W.R = Math.max(h * 0.85, 360);           // radius of the arc (its centre sits off to the left)
