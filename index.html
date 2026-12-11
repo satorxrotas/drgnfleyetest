@@ -368,6 +368,8 @@
     #hudtag .ht .d { display: block; font-weight: 500; font-size: 9.5px; letter-spacing: .06em; opacity: .9; margin-top: 2px; }
     #hudtag .ht .c { display: inline-block; font-weight: 500; font-size: 9px; background: rgba(0,0,0,.55); padding: 0 3px; margin-top: 3px; opacity: .85; text-shadow: none; }
     #hudtag.r .ht { text-align: right; }
+    /* off the homepage: just the tracking box, no leader line or description */
+    #hudtag.nolabel .ht, #hudtag.nolabel svg { display: none; }
     /* over the white Work video (WORK hover) the HUD inks black */
     #hudtag.dk .hb i { border-color: #0a0a0a; filter: none; } #hudtag.dk .hb b { background: #0a0a0a; }
     #hudtag.dk line { stroke: #0a0a0a; } #hudtag.dk .ht { color: #0a0a0a; text-shadow: none; }
@@ -7875,6 +7877,7 @@
       typeOn(tn, d[0] + '-' + (100 + Math.floor(Math.random() * 900)), 0);
       typeOn(td, d[1], 90);
       H.classList.toggle('dk', onLight(el));
+      H.classList.toggle('nolabel', !homeShowing());
       H.classList.add('on'); cancelAnimationFrame(raf); place();
       const txt = (el.innerText || '').trim();
       if (txt && txt.length <= 32 && !el.querySelector('img, video, canvas')) { el.classList.remove('hud-flick'); void el.offsetWidth; el.classList.add('hud-flick'); }
