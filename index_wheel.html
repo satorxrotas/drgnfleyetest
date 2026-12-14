@@ -55,6 +55,7 @@
     .tick { position: absolute; left: 0; top: 0; width: 1px; height: 14px; background: rgba(240,237,230,.45); pointer-events: none; display: none; }
     .marker { position: absolute; left: 0; top: 0; z-index: 4; color: #e10600; width: 22px; height: 18px; pointer-events: none; }
     /* the whole list, one column, between the wheel and the preview */
+    .plist { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
     .plist { position: absolute; z-index: 4; left: var(--lx, 34.5vw); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-start; }
     .pl { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; white-space: nowrap; color: #f0ede6;
       font-weight: 600; font-size: clamp(.66rem, .74vw, .95rem); line-height: 1.22; letter-spacing: .01em; text-transform: uppercase; transition: color .2s, opacity .25s; }
@@ -159,7 +160,7 @@ function cardPlay(i, show) {
 
 W.pl = $('.plist'); W.pl.innerHTML = LIST.map(([k, brand], i) => `<button type="button" class="pl" data-i="${i}">${brand}</button>`).join('');
 W.pls = [...W.pl.querySelectorAll('.pl')];
-W.pl.addEventListener('click', e => { const b = e.target.closest('.pl'); if (!b) return; const i = +b.dataset.i; if (i === W.cur) openProject(LIST[i][0]); else go(nearest(i)); });
+W.pl.addEventListener('click', e => { if (W.justDragged) return; const b = e.target.closest('.pl'); if (!b) return; const i = +b.dataset.i; if (i === W.cur) openProject(LIST[i][0]); else go(nearest(i)); });
 W.tabs.innerHTML = [{ id: 'all', label: 'All' }, ...INDEX_CATS].map(c => `<button type="button" class="tab${c.id === 'all' ? ' is-on' : ''}" data-cat="${c.id}">${c.label}</button>`).join('');
 
 // ALL: every card in full colour; a category keeps its cards (names in red) and dims the rest
@@ -329,14 +330,16 @@ const onWheel = e => {
 };
 [W.el, W.pl].forEach(el => el.addEventListener('wheel', onWheel, { passive: false }));
 // drag: up / down on the desktop ring, left / right on the phone dial
-W.el.addEventListener('pointerdown', e => {
+const dragStart = e => {
   if (e.button) return;
   W.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: W.pos, moved: false, t: performance.now(), v: 0, last: W.mob ? e.clientX : e.clientY };
-});
+};
+[W.el, W.pl].forEach(el => el.addEventListener('pointerdown', dragStart));
 addEventListener('pointermove', e => {
   const D = W.drag; if (!D || e.pointerId !== D.id) return;
   const along = W.mob ? e.clientX - D.x0 : e.clientY - D.y0;
   if (!D.moved && Math.abs(along) < 6) return;
+  if (!D.moved) { clearTimeout(W.hoverT); document.body.style.userSelect = 'none'; }
   D.moved = true; W.el.classList.add('is-drag');
   const now = performance.now(), c = W.mob ? e.clientX : e.clientY;
   D.v = (c - D.last) / Math.max(1, now - D.t); D.t = now; D.last = c;
@@ -345,7 +348,8 @@ addEventListener('pointermove', e => {
 });
 const dragEnd = e => {
   const D = W.drag; if (!D || (e && e.pointerId !== D.id)) return;
-  W.drag = null; W.el.classList.remove('is-drag');
+  W.drag = null; W.el.classList.remove('is-drag'); document.body.style.userSelect = '';
+  if (D.moved) { const under = document.elementFromPoint(e ? e.clientX : 0, e ? e.clientY : 0); W.hoverLock = under && under.closest('.card'); clearTimeout(W.hoverT); }
   if (D.moved) { W.justDragged = true; setTimeout(() => { W.justDragged = false; }, 0); go(snapOn(W.pos - D.v * 220 / (W.R * W.step))); }
 };
 addEventListener('pointerup', dragEnd); addEventListener('pointercancel', dragEnd);
@@ -355,6 +359,7 @@ W.el.addEventListener('pointermove', e => {
   const L = W.lastPt; if (L && Math.abs(e.clientX - L.x) + Math.abs(e.clientY - L.y) < 4) return;
   W.lastPt = { x: e.clientX, y: e.clientY };
   const c = e.target.closest('.card'); clearTimeout(W.hoverT);
+  if (W.hoverLock) { if (c === W.hoverLock) return; W.hoverLock = null; }
   if (c && !c.classList.contains('dim')) W.hoverT = setTimeout(() => { if (!W.drag) go(nearest(+c.dataset.i)); }, 120);
 });
 W.el.addEventListener('pointerleave', () => clearTimeout(W.hoverT));
