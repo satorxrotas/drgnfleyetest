@@ -87,13 +87,13 @@
       #logo { top: 1.6rem; } #logo img { height: 22px; }
       .hbtn { top: 1.25rem; } .hbtn.menu { left: .6rem; } .hbtn.close { right: .6rem; }
       /* one column edge for everything: filters, title, preview and list all share the same left / right */
-      .tabs { top: 17svh; left: 6vw; right: 6vw; }
+      .tabs { top: 13.5svh; left: 6vw; right: 6vw; }
       .tab { font-size: .82rem; }
       .pv { left: 6vw; right: auto; width: 88vw; transform: none; }
       .ptitle { font-size: .7rem; margin-bottom: .7em; }
       .prev { aspect-ratio: 16 / 9; border-radius: 14px; }
-      .pv { top: calc(17svh + 3.4rem); }
-      @media (max-height: 760px) { .tabs { top: 13svh; left: 11vw; right: 11vw; } .pv { top: calc(13svh + 3rem); left: 11vw; width: 78vw; } .plist { left: 11vw !important; width: 78vw !important; } }
+      .pv { top: calc(13.5svh + 5.2rem); }   /* clear space between the filters and the title */
+      @media (max-height: 760px) { .tabs { top: 10svh; left: 11vw; right: 11vw; } .pv { top: calc(10svh + 4.5rem); left: 11vw; width: 78vw; } .plist { left: 11vw !important; width: 78vw !important; } }
       .hint { bottom: auto; font-size: .72rem; z-index: 6; }
       /* three columns, placed by script in the gap between the preview and the dial (and shrunk if that gap is tight) */
       .plist { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto); grid-template-columns: repeat(3, minmax(0, auto));
@@ -101,9 +101,8 @@
         left: 6vw; right: auto; width: 88vw; top: var(--plt, 60svh); transform: none; font-size: var(--plf, .58rem); }
       .pl { font-size: 1em; line-height: 1.3; white-space: nowrap; }
       .wheel { inset: auto 0 0 0; width: auto; height: 33svh; background: linear-gradient(180deg, rgba(20,20,20,0), #121212 22%); }
-      .tick { display: block; }
-      .wheel { overflow: visible; }   /* the dial's names may rise above it */
-      body { overflow: hidden; }
+      .wheel { overflow-x: clip; overflow-y: visible; }   /* names may rise above the dial, but never widen the page (which makes phones zoom out) */
+      html, body { overflow: clip; overflow: hidden; max-width: 100vw; }
       .lbl { font-weight: 400; letter-spacing: .06em; color: rgba(240,237,230,.65); }
       .marker { display: none; }
       .tag { display: none; }
