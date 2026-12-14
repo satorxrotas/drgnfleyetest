@@ -84,12 +84,16 @@
       .ptitle { font-size: .7rem; margin-bottom: .7em; }
       .prev { aspect-ratio: 16 / 9; border-radius: 14px; }
       .pv { top: calc(21svh + 1.8rem); transform: none; }
+      @media (max-height: 760px) { .tabs { top: 12svh; } .pv { top: calc(17svh + 1.6rem); left: 14vw; width: 72vw; } }
       .hint { bottom: auto; font-size: .72rem; z-index: 6; }
-      .plist { display: grid; grid-auto-flow: column; grid-template-rows: repeat(10, auto); column-gap: 2.4rem; left: 50%; right: auto;
-        top: calc(21svh + 1.8rem + 86vw / 1.778 + 3svh); transform: translateX(-50%); }
-      .pl { font-size: .62rem; line-height: 1.28; }
+      /* three columns, placed by script in the gap between the preview and the dial (and shrunk if that gap is tight) */
+      .plist { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto); grid-template-columns: repeat(3, minmax(0, auto));
+        column-gap: 1.1rem; left: 50%; right: auto; width: max-content; max-width: 92vw; top: var(--plt, 60svh); transform: translateX(-50%); font-size: var(--plf, .58rem); }
+      .pl { font-size: 1em; line-height: 1.3; white-space: nowrap; }
       .wheel { inset: auto 0 0 0; width: auto; height: 33svh; background: linear-gradient(180deg, rgba(20,20,20,0), #121212 22%); }
       .tick { display: block; }
+      .wheel { overflow: visible; }   /* the dial's names may rise above it */
+      body { overflow: hidden; }
       .lbl { font-weight: 400; letter-spacing: .06em; color: rgba(240,237,230,.65); }
       .marker { display: none; }
       .tag { display: none; }
@@ -210,6 +214,15 @@ function measure() {
   if (W.mob === false) $('.hint').style.top = '';
   { const A = W.arc, p = (a) => `${(W.cx + A.r * Math.cos(a)).toFixed(1)} ${(W.cy + A.r * Math.sin(a)).toFixed(1)}`;
     W.arcP.setAttribute('d', `M ${p(A.a0)} A ${A.r.toFixed(1)} ${A.r.toFixed(1)} 0 0 1 ${p(A.a1)}`); }
+  // phones: fit the list between the preview and the top of the dial's names
+  if (W.mob) {
+    const pr = $('.prev').getBoundingClientRect(), wt = W.el.getBoundingClientRect().top;
+    const labelTop = wt + W.fy - (W.cs / 2 * 1.12 + 22) - Math.max(...W.lbls.map(l => l.offsetWidth)) - 4;   // where the longest name reaches at the top of the dial
+    const top = pr.bottom + 14, room = Math.max(40, Math.min(labelTop, wt + W.fy - W.cs) - 10 - top);
+    let f = 9.3; W.pl.style.setProperty('--plf', f + 'px');
+    while ((W.pl.offsetHeight > room || W.pl.offsetWidth > innerWidth * .92) && f > 6.5) { f -= .3; W.pl.style.setProperty('--plf', f + 'px'); }
+    document.documentElement.style.setProperty('--plt', (top + Math.max(0, (room - W.pl.offsetHeight) / 2)) + 'px');
+  }
   W.lw = W.lbls.map(l => l.offsetWidth); W.lh = W.lbls.map(l => l.offsetHeight);
   if (!W.mob) {
     const ar = W.fx + W.cs * .6 + W.cs * .22 + W.ls * 1.6 + Math.max(...W.lh) + W.cs * .45;
