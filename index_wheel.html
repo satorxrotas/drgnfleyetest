@@ -238,9 +238,9 @@ function frame() {
     if (!W.mob) {
       const x = W.cx + W.R * Math.cos(th), y = W.cy + W.R * Math.sin(th);
       place(card, x - half, y - half, th, sc, op);
-      // the name runs parallel to the card's outer edge, tight to it, starting flush with the card's top corner
+      // the name runs parallel to the card's outer edge, tight to it, centred on the card
       const hs = half * sc, nx = Math.cos(th), ny = Math.sin(th), tx = -ny, ty = nx;
-      const dn = W.R + hs + W.cs * .1 + W.lh[i] / 2, dt = -hs + W.lw[i] / 2;
+      const dn = W.R + hs + W.cs * .1 + W.lh[i] / 2, dt = 0;                    // centred along the card's edge
       const lop = op * Math.max(0, Math.min(1, (1.55 - Math.abs(th)) / .25));     // fades before it could tip past upright
       place(lbl, W.cx + dn * nx + dt * tx - W.lw[i] / 2, W.cy + dn * ny + dt * ty - W.lh[i] / 2, th + Math.PI / 2, 1, lop);
     } else {
