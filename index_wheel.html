@@ -127,7 +127,7 @@
 /* ── data: same projects as the live index; Experiences & Culture sits under Brands here ── */
 const INDEX_CATS = [
   { id: 'music', label: 'Music', items: [
-    [13, 'Warner Records'], [0, 'Amazon Music'], [15, 'Netflix'], [3, 'Secretly Canadian'], [12, 'Hollywood Records'] ] },
+    [13, 'Warner Records'], [0, 'Amazon Music'], [15, 'Netflix'], [3, 'Secretly Canadian'], [12, 'Disney Music Group'] ] },
   { id: 'brands', label: 'Brands', items: [
     [17, 'Facebook'], [10, 'Luka Dončić'], [18, 'NBA All-Star Weekend'], [6, 'Nike'], [14, 'Red Bull'], [16, 'DreamWorks'],
     [11, 'Luka Dončić Foundation'], [5, 'TikTok'], [4, 'UnitedMasters'],
@@ -392,7 +392,7 @@ addEventListener('keydown', e => {
 addEventListener('resize', () => { measure(); kick(); });
 
 measure(); setCat('all');
-const start = LIST.findIndex(it => it[1] === 'Hollywood Records'); W.pos = W.target = start < 0 ? 0 : start;
+const start = LIST.findIndex(it => it[1] === 'Disney Music Group'); W.pos = W.target = start < 0 ? 0 : start;
 frame();
 document.fonts && document.fonts.ready.then(() => { measure(); kick(); });
 W.el.focus({ preventScroll: true });
