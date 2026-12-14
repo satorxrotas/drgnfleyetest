@@ -33,13 +33,13 @@
     .hbtn .px-menu { width: 20px; height: 20px; }
 
     /* ── categories: a row over the preview ── */
-    .tabs { position: absolute; z-index: 5; top: 17vh; left: 32%; right: 30%; display: flex; justify-content: space-between; }
+    .tabs { position: absolute; z-index: 5; top: 17vh; left: 34.5vw; right: 38vw; display: flex; justify-content: space-between; }
     .tab { background: none; border: 0; padding: .3rem 0; cursor: pointer; color: #f0ede6; font-weight: 600; font-size: clamp(.8rem, 1vw, 1.05rem); letter-spacing: .01em; text-transform: uppercase; transition: color .2s, opacity .2s; }
     .tab:hover { opacity: .7; }
     .tab.is-on { color: #e10600; opacity: 1; }
 
     /* ── the wheel of project cards ── */
-    .wheel { position: absolute; z-index: 3; inset: 0; right: auto; width: 46vw; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; cursor: grab; }
+    .wheel { position: absolute; z-index: 3; inset: 0; right: auto; width: var(--ww, 32vw); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; cursor: grab; }
     .wheel.is-drag { cursor: grabbing; }
     .card { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); padding: 0; border: 0; border-radius: 18%; overflow: hidden; cursor: pointer;
       background: #1a1a1a center / cover no-repeat; box-shadow: 0 10px 30px rgba(0,0,0,.45); will-change: transform, opacity; transition: filter .35s, opacity .35s; }
@@ -50,10 +50,20 @@
       color: #f0ede6; will-change: transform, opacity; transition: color .35s; }
     .lbl.hl, .lbl.is-cur { color: #e10600; }
     .tick { position: absolute; left: 0; top: 0; width: 1px; height: 14px; background: rgba(240,237,230,.45); pointer-events: none; display: none; }
-    .marker { position: absolute; z-index: 4; color: #e10600; width: 22px; height: 18px; pointer-events: none; }
+    .marker { position: absolute; left: 0; top: 0; z-index: 4; color: #e10600; width: 22px; height: 18px; pointer-events: none; }
+    /* the whole list, one column, between the wheel and the preview */
+    .plist { position: absolute; z-index: 4; left: var(--lx, 34.5vw); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-start; }
+    .pl { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; white-space: nowrap; color: #f0ede6;
+      font-weight: 600; font-size: clamp(.66rem, .74vw, .95rem); line-height: 1.22; letter-spacing: .01em; text-transform: uppercase; transition: color .2s, opacity .25s; }
+    .pl:hover { opacity: .65; }
+    .pl.dim { opacity: .28; }
+    .pl.is-cur { color: #e10600; opacity: 1; }
 
     /* ── preview ── */
-    .prev { position: absolute; z-index: 2; left: 49.6vw; width: 44.8vw; top: 29vh; aspect-ratio: 3 / 2; max-height: 56vh; border-radius: clamp(14px, 1.5vw, 26px); overflow: hidden; background: #141414; cursor: pointer; }
+    .pv { position: absolute; z-index: 2; left: 60.5vw; width: 34vw; top: 56vh; transform: translateY(-50%); }
+    .ptitle { margin: 0 0 .9em; min-height: 1.2em; color: #e10600; font-weight: 600; font-size: clamp(.66rem, .74vw, .95rem); letter-spacing: .01em; text-transform: uppercase; line-height: 1.2; }
+    /* same shape as the live index preview (2.2 : 1), so the previews frame the way they were made */
+    .prev { position: relative; width: 100%; aspect-ratio: 2.2 / 1; border-radius: clamp(12px, 1.2vw, 22px); overflow: hidden; background: #141414; cursor: pointer; }
     .prev img, .prev video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s ease; }
     .prev img { transform: scale(1.03); transition: opacity .45s ease, transform .9s cubic-bezier(.22,.61,.36,1); }
     .prev img.is-on { opacity: 1; transform: none; } .prev video.is-on { opacity: 1; }
@@ -67,8 +77,11 @@
       .hbtn { top: 1.25rem; } .hbtn.menu { left: .6rem; } .hbtn.close { right: .6rem; }
       .tabs { top: 15svh; left: 9%; right: 4.5%; }
       .tab { font-size: .82rem; }
-      .prev { left: 9vw; width: 86.5vw; top: 26svh; max-height: none; border-radius: 14px; }
-      .hint { bottom: auto; top: calc(26svh + 86.5vw / 1.5 + 4.5svh); font-size: .95rem; }
+      .pv { left: 7vw; width: 86vw; top: 23svh; transform: none; }
+      .ptitle { font-size: .7rem; margin-bottom: .7em; }
+      .prev { aspect-ratio: 16 / 9; border-radius: 14px; }
+      .hint { bottom: auto; top: calc(23svh + 86vw / 1.778 + 2.2rem + 3svh); font-size: .95rem; }
+      .plist { display: none; }
       .wheel { inset: auto 0 0 0; width: auto; height: 33svh; background: linear-gradient(180deg, rgba(20,20,20,0), #121212 22%); }
       .tick { display: block; }
       .lbl { font-weight: 400; letter-spacing: .06em; color: rgba(240,237,230,.65); }
@@ -82,8 +95,12 @@
   <a id="logo" href="index.html" aria-label="DRGNFLEYE home"><img src="DRGNFLEYE_Logo_square_01.svg" alt="DRGNFLEYE" /></a>
   <a class="hbtn close" href="index.html" aria-label="Close"><i class="px px-x" aria-hidden="true"></i></a>
   <nav class="tabs" aria-label="Type of project"></nav>
-  <div class="wheel" tabindex="0" role="listbox" aria-label="Projects"><i class="px px-left marker" aria-hidden="true"></i></div>
-  <figure class="prev" role="button" aria-label="Open project" style="margin:0"><img alt="" /><img alt="" /><video muted loop playsinline preload="none" aria-hidden="true"></video><span class="req"></span></figure>
+  <div class="wheel" tabindex="0" role="listbox" aria-label="Projects"></div>
+  <i class="px px-left marker" aria-hidden="true"></i>
+  <nav class="plist" aria-label="All projects"></nav>
+  <div class="pv"><p class="ptitle"></p>
+    <figure class="prev" role="button" aria-label="Open project" style="margin:0"><img alt="" /><img alt="" /><video muted loop playsinline preload="none" aria-hidden="true"></video><span class="req"></span></figure>
+  </div>
   <p class="hint" style="margin:0"><span class="hint-d">click an image to view more</span></p>
   <div class="tag">Index — wheel test</div>
 
@@ -97,6 +114,10 @@ const INDEX_CATS = [
     [11, 'Luka Dončić Foundation'], [5, 'TikTok'], [4, 'UnitedMasters'],
     [2, 'Lincoln Center'], [9, 'Airbnb'], [1, 'JLL'], [8, 'La Cleanic'], [7, 'LA Rams'] ] },
 ];
+const CAPTION = {"13": "Warner Records x Alex Isley :: “When The City Sleeps”", "0": "Amazon Music x Alissia, Nile Rodgers, Earthgang :: “Hypnotic Nights”", "15": "Netflix x Alissia & Anderson .Paak :: “Can’t Get Enough”", "3": "Secretly Canadian x Baby Rose & BADBADNOTGOOD :: “Slow Burn”", "12": "Disney / Hollywood Records x India Shawn :: “Good Intentions”", "17": "Facebook :: Stories", "10": "77X x Luka Dončić :: “Everything It Takes”", "18": "77X x Luka Dončić :: Lil Luka’s Heartbreak Factory", "6": "Nike x TikTok :: Play New", "14": "Red Bull :: Bracket Reel", "16": "DreamWorks / Universal Pictures :: Puss In Boots", "11": "Luka Dončić Foundation x 77X :: Inside Youth Basketball", "5": "TikTok :: Support Black Businesses", "4": "UnitedMasters :: The Future Of Independent Music", "2": "Lincoln Center x NYC Ballet :: A.I.M. by Kyle Abraham 20th Anniversary", "9": "Airbnb :: Experiences", "1": "JLL x Rosedale Center :: Shopping Takeover", "8": "La Cleanic x Doc Martens :: Paris Fashion Week", "7": "Nike x L.A. Rams x Randy’s Donuts :: Super Bowl Activation"};
+// "Warner Records x Alex Isley :: …" → "WARNER RECORDS :: ALEX ISLEY"; captions without an "x" stay whole
+const shortTitle = k => { const c = (CAPTION[k] || '').replace(/[“”]/g, ''), head = c.split(' :: ')[0], x = head.indexOf(' x ');
+  return x > 0 ? head.slice(0, x) + ' :: ' + head.slice(x + 3) : c; };
 const ARCHIVED = new Set([6, 17]);
 const PREV_VER = { 15: '_02' };
 const prevImg = k => `index_prev_${String(k).padStart(2, '0')}${PREV_VER[k] || ''}.jpg`;
@@ -126,6 +147,9 @@ function cardPlay(i, show) {
   else v.pause();
 } W.lbls = [...W.el.querySelectorAll('.lbl')]; W.ticks = [...W.el.querySelectorAll('.tick')];
 
+W.pl = $('.plist'); W.pl.innerHTML = LIST.map(([k, brand], i) => `<button type="button" class="pl" data-i="${i}">${brand}</button>`).join('');
+W.pls = [...W.pl.querySelectorAll('.pl')];
+W.pl.addEventListener('click', e => { const b = e.target.closest('.pl'); if (!b) return; const i = +b.dataset.i; if (i === W.cur) openProject(LIST[i][0]); else go(nearest(i)); });
 W.tabs.innerHTML = [{ id: 'all', label: 'All' }, ...INDEX_CATS].map(c => `<button type="button" class="tab${c.id === 'all' ? ' is-on' : ''}" data-cat="${c.id}">${c.label}</button>`).join('');
 
 // ALL: every card in full colour; a category keeps its cards (names in red) and dims the rest
@@ -133,7 +157,7 @@ const on = t => W.cat === 'all' || LIST[((Math.round(t) % N) + N) % N][2] === W.
 function setCat(cat) {
   W.cat = cat;
   W.tabs.querySelectorAll('.tab').forEach(t => t.classList.toggle('is-on', t.dataset.cat === cat));
-  LIST.forEach((it, i) => { const m = cat !== 'all' && it[2] === cat; W.lbls[i].classList.toggle('hl', m); W.cards[i].classList.toggle('dim', cat !== 'all' && !m); });
+  LIST.forEach((it, i) => { const m = cat !== 'all' && it[2] === cat; W.lbls[i].classList.toggle('hl', m); W.cards[i].classList.toggle('dim', cat !== 'all' && !m); W.pls[i].classList.toggle('dim', cat !== 'all' && !m); });
   if (!on(W.target)) go(snapOn(W.target));
 }
 W.tabs.addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) setCat(t.dataset.cat); });
@@ -152,7 +176,7 @@ function measure() {
   if (!W.mob) {
     W.cs = Math.round(Math.max(76, Math.min(vw * .078, vh * .15)));          // card size
     W.R = W.cs * 3.3;                                                        // ring radius
-    W.fx = Math.min(vw * .22, W.w - W.cs * 1.6);                              // where the selected card sits
+    W.fx = vw * .2;                                                           // where the selected card sits
     W.cx = W.fx - W.R; W.cy = vh * .52;                                       // ring centre, off the left edge
     W.step = (W.cs * 1.5) / W.R;                                              // angle between cards
     W.ls = Math.max(10, Math.round(W.cs * .1));
@@ -168,6 +192,8 @@ function measure() {
   if (!W.mob) {
     const ar = W.fx + W.cs * .6 + W.cs * .22 + W.ls * 1.6 + Math.max(...W.lh) + W.cs * .45;
     W.marker.style.transform = `translate(${ar.toFixed(1)}px, ${(W.cy - 9).toFixed(1)}px)`;
+    document.documentElement.style.setProperty('--ww', Math.ceil(ar - 6) + 'px');                     // the wheel stops short of the arrow
+    document.documentElement.style.setProperty('--lx', Math.max(ar + 50, vw * .3) + 'px');            // the list starts just past it
   }
 }
 const wrap = k => ((k + N / 2) % N + N) % N - N / 2;
@@ -231,6 +257,8 @@ function select(i) {
   W.cur = i;
   W.cards.forEach((c, j) => c.setAttribute('aria-selected', j === i ? 'true' : 'false'));
   W.lbls.forEach((l, j) => l.classList.toggle('is-cur', j === i));
+  W.pls.forEach((l, j) => l.classList.toggle('is-cur', j === i));
+  $('.ptitle').textContent = shortTitle(LIST[i][0]);
   const k = LIST[i][0];
   const next = W.imgs[W.flip ^= 1], prev = W.imgs[W.flip ^ 1];
   next.onload = () => { next.classList.add('is-on'); prev.classList.remove('is-on'); };
@@ -242,7 +270,7 @@ function select(i) {
 }
 
 // ── input ────────────────────────────────────────────────────────────────
-W.el.addEventListener('wheel', e => {
+const onWheel = e => {
   e.preventDefault();
   const dy = (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1) * (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX);
   const now = performance.now();
@@ -254,7 +282,8 @@ W.el.addEventListener('wheel', e => {
     W.acc -= n * STEP; if (Math.sign(W.acc) !== Math.sign(n)) W.acc = 0;
     go(stepBy(W.target, n));
   }
-}, { passive: false });
+};
+[W.el, W.pl].forEach(el => el.addEventListener('wheel', onWheel, { passive: false }));
 // drag: up / down on the desktop ring, left / right on the phone dial
 W.el.addEventListener('pointerdown', e => {
   if (e.button) return;
