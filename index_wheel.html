@@ -95,9 +95,9 @@
       .pv { top: calc(13.5svh + 5.2rem); }   /* clear space between the filters and the title */
       @media (max-height: 760px) { .tabs { top: 10svh; left: 11vw; right: 11vw; } .pv { top: calc(10svh + 4.5rem); left: 11vw; width: 78vw; } .plist { left: 11vw !important; width: 78vw !important; } }
       .hint { bottom: auto; font-size: .72rem; z-index: 6; }
-      /* three columns, placed by script in the gap between the preview and the dial (and shrunk if that gap is tight) */
-      .plist { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto); grid-template-columns: repeat(3, minmax(0, auto));
-        grid-template-columns: repeat(3, max-content); justify-content: space-between; column-gap: .8rem;
+      /* two columns, placed by script in the gap between the preview and the dial (and shrunk if that gap is tight) */
+      .plist { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--plr, 11), auto);
+        grid-template-columns: repeat(2, max-content); justify-content: space-between; column-gap: .8rem;
         left: 6vw; right: auto; width: 88vw; top: var(--plt, 60svh); transform: none; font-size: var(--plf, .58rem); }
       .pl { font-size: 1em; line-height: 1.3; white-space: nowrap; }
       .wheel { inset: auto 0 0 0; width: auto; height: 33svh; background: linear-gradient(180deg, rgba(20,20,20,0), #121212 22%); }
@@ -230,9 +230,10 @@ function measure() {
   if (W.mob) {
     const pr = $('.prev').getBoundingClientRect(), wt = W.el.getBoundingClientRect().top;
     let f0;
-    const labelTop = wt + W.fy - (W.cs / 2 * 1.12 + 22) - Math.max(...W.lbls.map(l => l.offsetWidth)) - 4;   // where the longest name reaches at the top of the dial
+    const labelTop = wt + W.fy - (W.cs / 2 * 1.12 + W.cs * .1) - Math.max(...W.lbls.map(l => l.offsetHeight)) - 4;   // where the names reach at the top of the dial
     const top = pr.bottom + 14, room = Math.max(40, Math.min(labelTop, wt + W.fy - W.cs) - 10 - top);
-    let f = 9.3; W.pl.style.setProperty('--plf', f + 'px');
+    W.pl.style.setProperty('--plr', Math.ceil(LIST.length / 2));
+    let f = 14; W.pl.style.setProperty('--plf', f + 'px');
     while ((W.pl.offsetHeight > room || W.pl.scrollWidth > W.pl.clientWidth + 1) && f > 6.5) { f -= .3; W.pl.style.setProperty('--plf', f + 'px'); }
     document.documentElement.style.setProperty('--plt', (top + Math.max(0, (room - W.pl.offsetHeight) / 2)) + 'px');
   }
@@ -272,8 +273,10 @@ function frame() {
     } else {
       const x = W.cx + W.R * Math.sin(th), y = W.cy - W.R * Math.cos(th);
       place(card, x - half, y - half, th, sc, op);
-      const rl = W.R + half * 1.12 + 22 + W.lw[i] / 2;                     // names on an outer ring, reading along the radius
-      place(lbl, W.cx + rl * Math.sin(th) - W.lw[i] / 2, W.cy - rl * Math.cos(th) - W.lh[i] / 2, th + Math.PI / 2, 1, op);
+      // the name runs parallel to the card's outer edge, tight to it, centred on the card (as on desktop)
+      const rl = W.R + half * sc + W.cs * .1 + W.lh[i] / 2;
+      const ls = Math.min(1, (rl * W.step * .92) / W.lw[i]);                 // a long name shrinks rather than run into its neighbours
+      place(lbl, W.cx + rl * Math.sin(th) - W.lw[i] / 2, W.cy - rl * Math.cos(th) - W.lh[i] / 2, th, ls, op);
     }
   }
   // the half-circle track: the dot runs along it as the wheel turns (one lap = the whole list)
