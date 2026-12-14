@@ -71,8 +71,15 @@
     .prev img, .prev video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s ease; }
     .prev img { transform: scale(1.03); transition: opacity .45s ease, transform .9s cubic-bezier(.22,.61,.36,1); }
     .prev img.is-on { opacity: 1; transform: none; } .prev video.is-on { opacity: 1; }
+    /* no hairline round the edge: the video runs a touch past the rounded frame, the frame clips cleanly on iPhone,
+       and the still underneath goes away once the video is playing */
+    .prev, .card { isolation: isolate; -webkit-mask-image: -webkit-radial-gradient(white, black); }
+    .prev video { transform: scale(1.015); }
+    .prev:has(video.is-on) img { opacity: 0 !important; transition: opacity .2s .45s; }
+    .card video { transform: scale(1.04); }
+    .card:has(video.is-on) { background-image: none !important; background-color: #000; }
     .prev .req { position: absolute; left: 1rem; bottom: .9rem; z-index: 2; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
-    .hint { position: absolute; z-index: 5; left: 0; right: 0; bottom: 5vh; text-align: center; font-size: clamp(.66rem, .74vw, .95rem); font-weight: 400; color: #f0ede6; pointer-events: none; }
+    .hint { position: absolute; z-index: 5; left: 0; right: 0; bottom: 5vh; text-align: center; font-size: clamp(.66rem, .74vw, .95rem); font-weight: 400; color: rgba(240,237,230,.48); pointer-events: none; }
     .tag { position: absolute; right: 1.6rem; bottom: 1.4rem; font-size: .58rem; letter-spacing: .2em; text-transform: uppercase; color: rgba(240,237,230,.3); }
 
     /* ── phones: preview on top, the wheel becomes a dial along the bottom ── */
