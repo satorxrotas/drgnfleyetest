@@ -79,17 +79,19 @@
     @media (max-width: 750px) {
       #logo { top: 1.6rem; } #logo img { height: 22px; }
       .hbtn { top: 1.25rem; } .hbtn.menu { left: .6rem; } .hbtn.close { right: .6rem; }
-      .tabs { top: 15svh; left: 9%; right: 4.5%; }
+      /* one column edge for everything: filters, title, preview and list all share the same left / right */
+      .tabs { top: 17svh; left: 6vw; right: 6vw; }
       .tab { font-size: .82rem; }
-      .pv { left: 7vw; right: auto; width: 86vw; top: 23svh; transform: none; }
+      .pv { left: 6vw; right: auto; width: 88vw; transform: none; }
       .ptitle { font-size: .7rem; margin-bottom: .7em; }
       .prev { aspect-ratio: 16 / 9; border-radius: 14px; }
-      .pv { top: calc(21svh + 1.8rem); transform: none; }
-      @media (max-height: 760px) { .tabs { top: 12svh; } .pv { top: calc(17svh + 1.6rem); left: 14vw; width: 72vw; } }
+      .pv { top: calc(17svh + 3.4rem); }
+      @media (max-height: 760px) { .tabs { top: 13svh; left: 11vw; right: 11vw; } .pv { top: calc(13svh + 3rem); left: 11vw; width: 78vw; } .plist { left: 11vw !important; width: 78vw !important; } }
       .hint { bottom: auto; font-size: .72rem; z-index: 6; }
       /* three columns, placed by script in the gap between the preview and the dial (and shrunk if that gap is tight) */
       .plist { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto); grid-template-columns: repeat(3, minmax(0, auto));
-        column-gap: 1.1rem; left: 50%; right: auto; width: max-content; max-width: 92vw; top: var(--plt, 60svh); transform: translateX(-50%); font-size: var(--plf, .58rem); }
+        grid-template-columns: repeat(3, max-content); justify-content: space-between; column-gap: .8rem;
+        left: 6vw; right: auto; width: 88vw; top: var(--plt, 60svh); transform: none; font-size: var(--plf, .58rem); }
       .pl { font-size: 1em; line-height: 1.3; white-space: nowrap; }
       .wheel { inset: auto 0 0 0; width: auto; height: 33svh; background: linear-gradient(180deg, rgba(20,20,20,0), #121212 22%); }
       .tick { display: block; }
@@ -210,7 +212,10 @@ function measure() {
     const e = Math.asin(s);                                             // the dial's bottom edge cuts the circle here
     W.arc = { r, a0: -Math.PI + e + .05, a1: -e - .05 };
     // the line under the dial goes inside the circle
-    $('.hint').style.top = (W.el.getBoundingClientRect().top + W.cy - r + Math.min(46, (W.h - (W.cy - r)) * .45)) + 'px';
+    // the line sits low enough inside the circle that the track never runs through it
+    const hd = $('.hint-d'), half = hd.offsetWidth / 2 + 16, lh = hd.offsetHeight;
+    const d = r - Math.sqrt(Math.max(0, r * r - half * half)) + lh * .9;
+    $('.hint').style.top = Math.min(innerHeight - lh - 10, W.el.getBoundingClientRect().top + W.cy - r + d) + 'px';
   }
   if (W.mob === false) $('.hint').style.top = '';
   { const A = W.arc, p = (a) => `${(W.cx + A.r * Math.cos(a)).toFixed(1)} ${(W.cy + A.r * Math.sin(a)).toFixed(1)}`;
@@ -218,10 +223,11 @@ function measure() {
   // phones: fit the list between the preview and the top of the dial's names
   if (W.mob) {
     const pr = $('.prev').getBoundingClientRect(), wt = W.el.getBoundingClientRect().top;
+    let f0;
     const labelTop = wt + W.fy - (W.cs / 2 * 1.12 + 22) - Math.max(...W.lbls.map(l => l.offsetWidth)) - 4;   // where the longest name reaches at the top of the dial
     const top = pr.bottom + 14, room = Math.max(40, Math.min(labelTop, wt + W.fy - W.cs) - 10 - top);
     let f = 9.3; W.pl.style.setProperty('--plf', f + 'px');
-    while ((W.pl.offsetHeight > room || W.pl.offsetWidth > innerWidth * .92) && f > 6.5) { f -= .3; W.pl.style.setProperty('--plf', f + 'px'); }
+    while ((W.pl.offsetHeight > room || W.pl.scrollWidth > W.pl.clientWidth + 1) && f > 6.5) { f -= .3; W.pl.style.setProperty('--plf', f + 'px'); }
     document.documentElement.style.setProperty('--plt', (top + Math.max(0, (room - W.pl.offsetHeight) / 2)) + 'px');
   }
   W.lw = W.lbls.map(l => l.offsetWidth); W.lh = W.lbls.map(l => l.offsetHeight);
