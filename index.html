@@ -2449,6 +2449,9 @@
       overflow: hidden;
     }
     #pindex.open { opacity: 1; pointer-events: auto; visibility: visible; transition: opacity .4s ease; }
+    #pindex.v2 > :not(.pi-frame) { display: none !important; }
+    #pindex .pi-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #121212; opacity: 0; transition: opacity .3s; }
+    #pindex .pi-frame.ready { opacity: 1; }
     #pindex .pi-close {
       position: absolute; top: 1.5rem; right: 1.5rem; z-index: 5;
       width: 2.25rem; height: 2.25rem; background: none; border: 0; color: #f0ede6; cursor: pointer;
@@ -6880,7 +6883,7 @@
       if (document.getElementById('side-nav').classList.contains('work-open')) {
         document.getElementById('gallery-hint').classList.add('visible');
       }
-      if (window.DRG_EMBED && wasOpen && typeof openIndex === 'function') openIndex();   // embedded: back to the index
+      if ((window.DRG_EMBED || PI.fromIndex) && wasOpen && typeof openIndex === 'function') openIndex();   // opened from the index (or embedded): back to it
       if (wasOpen) window.drgEmbedProject && window.drgEmbedProject(false);
     }
     // embedded: the parent page's back-to-index button
@@ -7047,20 +7050,48 @@
       PI.cap.innerHTML = `${full}<span class="pi-open">${p && p.archived ? '— On request' : ''}</span>`;
       [i - 1, i + 1, i + 2].forEach(j => { if (PI.list[j]) { const im = new Image(); im.src = piPrev(PI.list[j][0]); } });   // warm the neighbours
     }
+    /* ── INDEX v2 — the card-wheel index (index_wheel.html) shown full-screen in a frame inside #pindex.
+       It tells this page which project to open ('drgi-open') or to close ('drgi-close'). The old name-wheel
+       index below is kept but no longer shown. ── */
+    window.DRG_INDEX_FRAME = true;
+    PI.el.classList.add('v2');
+    function piFrameEl() {
+      if (PI.frame) return PI.frame;
+      const f = document.createElement('iframe');
+      f.className = 'pi-frame'; f.title = 'Project index'; f.src = 'index_wheel.html';
+      f.addEventListener('load', () => { f.classList.add('ready'); piFrameTell(PI.el.classList.contains('open') ? 'drgi-show' : 'drgi-hide'); });
+      PI.el.appendChild(f);
+      return (PI.frame = f);
+    }
+    const piFrameTell = type => { try { PI.frame && PI.frame.contentWindow && PI.frame.contentWindow.postMessage({ type }, location.origin); } catch (e) {} };
     function openIndex() {
       closeLbList();
       if (typeof closeGalleryList === 'function') closeGalleryList();
+      const f = piFrameEl();
       PI.el.classList.add('open');
       PI.el.setAttribute('aria-hidden', 'false');
-      piBuild(PI.cat);
-      setTimeout(() => PI.wheel.focus({ preventScroll: true }), 50);
+      piFrameTell('drgi-show');
+      setTimeout(() => { try { f.focus(); f.contentWindow.focus(); } catch (e) {} }, 60);
     }
     function closeIndex() {
       piVideo(null);
       PI.el.classList.remove('open');
       PI.el.setAttribute('aria-hidden', 'true');
+      piFrameTell('drgi-hide');
+      try { window.focus(); } catch (e) {}
     }
-    function piOpenProject(k) { closeIndex(); openLightbox(k); }
+    function piOpenProject(k) { closeIndex(); PI.fromIndex = true; openLightbox(k); }
+    window.addEventListener('message', e => {
+      if (e.origin !== location.origin || !PI.frame || e.source !== PI.frame.contentWindow || !e.data) return;
+      if (e.data.type === 'drgi-open') piOpenProject(+e.data.p);
+      else if (e.data.type === 'drgi-close') {
+        PI.fromIndex = false;
+        if (e.data.home && !window.DRG_EMBED && lightbox.classList.contains('open')) { closeIndex(); closeLightbox(); }
+        else piDismiss();
+      }
+    });
+    // load it quietly once the site has settled, so the first open is instant
+    window.addEventListener('load', () => setTimeout(() => { if (!PI.frame) (window.requestIdleCallback || setTimeout)(piFrameEl); }, 4000));
 
     const piDismiss = () => { if (window.DRG_EMBED) window.drgEmbedClose(); else closeIndex(); };
     PI.el.querySelector('.pi-close').addEventListener('click', piDismiss);
@@ -7128,6 +7159,7 @@
     PI.el.querySelector('.pi-img').setAttribute('aria-label', 'Open project');
     document.addEventListener('keydown', e => {
       if (!PI.el.classList.contains('open')) return;
+      if (PI.el.classList.contains('v2')) { if (e.key === 'Escape') { e.stopImmediatePropagation(); PI.fromIndex = false; piDismiss(); } return; }   // the frame handles its own keys
       if (e.key === 'Escape') { e.stopImmediatePropagation(); piDismiss(); }
       else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); e.stopImmediatePropagation(); piGo(Math.round(PI.target) + 1); }
       else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopImmediatePropagation(); piGo(Math.round(PI.target) - 1); }

@@ -4,11 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
-  <title>DRGNFLEYE — Index (wheel test)</title>
+  <title>DRGNFLEYE — Index</title>
   <link rel="icon" type="image/png" href="DRGNFLEYE_fav_01.png" />
   <script>
     /* same gate as the site: no password yet → the main page (which asks for it) */
-    try { if (localStorage.getItem('drg_pw') !== 'a4e0538005cafbae922cfd8f087931943b08029c39f9d8b8328919cf9e58e758') location.replace('index.html'); } catch (e) {}
+    /* inside the main site (it shows this page in a frame over itself) the site has already let the visitor in */
+    window.DRGI_FRAMED = (function () { try { return window.parent !== window && !!window.parent.DRG_INDEX_FRAME; } catch (e) { return false; } })();
+    if (window.DRGI_FRAMED) document.documentElement.classList.add('framed');
+    try { if (!window.DRGI_FRAMED && localStorage.getItem('drg_pw') !== 'a4e0538005cafbae922cfd8f087931943b08029c39f9d8b8328919cf9e58e758') location.replace('index.html'); } catch (e) {}
   </script>
   <style>
     @font-face { font-family: 'Cereal'; src: url(font_cereal_medium.woff2) format('woff2'); font-weight: 100 599; font-style: normal; font-display: swap; }
@@ -25,6 +28,7 @@
     
 
     /* ── header: index icon · logo · close ── */
+    html.framed #logo { display: none; }   /* in the site's frame the site's own logo sits here */
     #logo { position: absolute; top: 2.4rem; left: 50%; transform: translateX(-50%); z-index: 6; }
     #logo img { height: clamp(20px, 2.2vw, 36px); width: auto; display: block; }
     .hbtn { position: absolute; top: 2.2rem; z-index: 6; width: 2.4rem; height: 2.4rem; display: flex; align-items: center; justify-content: center; color: #f0ede6; transition: color .2s; }
@@ -46,7 +50,7 @@
     .card.dim { filter: grayscale(1) brightness(.45); }
     .card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; opacity: 0; transition: opacity .4s; }
     .card video.is-on { opacity: 1; }
-    .lbl { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; font-weight: 600; font-size: var(--ls, 12px); letter-spacing: .02em; text-transform: uppercase;
+    .lbl { position: absolute; left: 0; top: 0; white-space: nowrap; text-align: center; line-height: 1.12; pointer-events: none; font-weight: 600; font-size: var(--ls, 12px); letter-spacing: .02em; text-transform: uppercase;
       color: #f0ede6; will-change: transform, opacity; transition: color .35s; }
     .lbl.hl, .lbl.is-cur { color: #e10600; }
     .arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -121,7 +125,6 @@
     <figure class="prev" role="button" aria-label="Open project" style="margin:0"><img alt="" /><img alt="" /><video muted loop playsinline preload="none" aria-hidden="true"></video><span class="req"></span></figure>
   </div>
   <p class="hint" style="margin:0"><span class="hint-d">Spin to explore. Click to view project.</span></p>
-  <div class="tag">Index — wheel test</div>
 
 <script>
 /* ── data: same projects as the live index; Experiences & Culture sits under Brands here ── */
@@ -143,7 +146,11 @@ const prevImg = k => `index_prev_${String(k).padStart(2, '0')}${PREV_VER[k] || '
 const PREV_VIDEO = new Set([1, 3, 4, 5, 9, 10, 11, 12, 13, 15]);
 const cardVid = k => PREV_VIDEO.has(k) ? `index_card_${String(k).padStart(2, '0')}.mp4` : '';   // small square loops for the cards
 const NO_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const openProject = k => { location.href = 'index.html?view=project&p=' + k; };
+const toParent = msg => { try { window.parent.postMessage(msg, location.origin); } catch (e) {} };
+const openProject = k => { if (window.DRGI_FRAMED) toParent({ type: 'drgi-open', p: k }); else location.href = 'index.html?view=project&p=' + k; };
+const closeIndex = home => { if (window.DRGI_FRAMED) toParent({ type: 'drgi-close', home: !!home }); else location.href = 'index.html'; };
+// header links: in the frame they close the index (the logo also goes back to the home screen)
+document.querySelectorAll('a.hbtn, #logo').forEach(a => a.addEventListener('click', e => { if (!window.DRGI_FRAMED) return; e.preventDefault(); closeIndex(a.id === 'logo'); }));
 
 const $ = s => document.querySelector(s);
 const W = { el: $('.wheel'), tabs: $('.tabs'), prev: $('.prev'), imgs: [...document.querySelectorAll('.prev img')], vid: $('.prev video'), req: $('.prev .req'),
@@ -207,6 +214,7 @@ function measure() {
     W.ls = 9;
   }
   W.el.style.setProperty('--cs', W.cs + 'px'); W.el.style.setProperty('--ls', W.ls + 'px');
+  fitLabels();
   // half-circle track inside the ring: desktop = the right half (top → bottom), phones = the top half (left → right)
   W.arcP = W.arcP || $('.arc-p'); W.arcD = W.arcD || $('.arc-d');
   if (!W.mob) {
@@ -244,6 +252,17 @@ function measure() {
     document.documentElement.style.setProperty('--ww', Math.ceil(ar - 6) + 'px');                     // the wheel stops short of the arrow
     document.documentElement.style.setProperty('--lx', Math.max(ar + 50, vw * .3) + 'px');            // the list starts just past it
   }
+}
+// a name wider than the gap between two cards goes on two lines, broken at the space nearest its middle
+function fitLabels() {
+  const room = (W.R + W.cs * .66) * W.step * .92;
+  W.lbls.forEach((l, i) => {
+    const name = LIST[i][1]; l.textContent = name;
+    if (l.offsetWidth <= room || !name.includes(' ')) return;
+    const sp = [...name].map((c, j) => c === ' ' ? j : -1).filter(j => j > 0);
+    const at = sp.reduce((b, j) => Math.abs(j - name.length / 2) < Math.abs(b - name.length / 2) ? j : b, sp[0]);
+    l.textContent = ''; l.append(name.slice(0, at), document.createElement('br'), name.slice(at + 1));
+  });
 }
 const wrap = k => ((k + N / 2) % N + N) % N - N / 2;
 const ease = t => t * t * (3 - 2 * t);
@@ -390,9 +409,15 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); go(stepBy(W.target, 1)); }
   else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); go(stepBy(W.target, -1)); }
   else if (e.key === 'Enter') { e.preventDefault(); openProject(LIST[W.cur][0]); }
-  else if (e.key === 'Escape') location.href = 'index.html';
+  else if (e.key === 'Escape') closeIndex();
 });
 addEventListener('resize', () => { measure(); kick(); });
+// in the site's frame: hidden → everything pauses; shown again → re-measure and play what's on screen
+addEventListener('message', e => {
+  if (!window.DRGI_FRAMED || e.source !== window.parent || !e.data) return;
+  if (e.data.type === 'drgi-hide') { W.cvids.forEach(v => { if (v) { v.pause(); v._on = false; } }); if (W.vid) W.vid.pause(); }
+  else if (e.data.type === 'drgi-show') { measure(); frame(); if (W.vid && W.vid.src && W.vid.paused && LIST[W.cur] && W.vid.dataset.k == String(LIST[W.cur][0])) { const p = W.vid.play(); if (p && p.catch) p.catch(() => {}); } }
+});
 
 measure(); setCat('all');
 const start = LIST.findIndex(it => it[1] === 'Disney Music Group'); W.pos = W.target = start < 0 ? 0 : start;
