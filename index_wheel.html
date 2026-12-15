@@ -96,8 +96,8 @@
       .pv { left: 6vw; right: auto; width: 88vw; transform: none; }
       .ptitle { font-size: .7rem; margin-bottom: .7em; }
       .prev { aspect-ratio: 16 / 9; border-radius: 14px; }
-      .pv { top: calc(13.5svh + 5.2rem); }   /* clear space between the filters and the title */
-      @media (max-height: 760px) { .tabs { top: 10svh; left: 11vw; right: 11vw; } .pv { top: calc(10svh + 4.5rem); left: 11vw; width: 78vw; } .plist { left: 11vw !important; width: 78vw !important; } }
+      .pv { top: calc(13.5svh + 4.2rem); }   /* clear space between the filters and the title */
+      @media (max-height: 760px) { .tabs { top: 10svh; left: 11vw; right: 11vw; } .pv { top: calc(10svh + 3.7rem); left: 11vw; width: 78vw; } .plist { left: 11vw !important; width: 78vw !important; } }
       .hint { bottom: auto; font-size: .72rem; z-index: 6; }
       /* two columns, placed by script in the gap between the preview and the dial (and shrunk if that gap is tight) */
       .plist { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--plr, 11), auto);
@@ -242,7 +242,7 @@ function measure() {
     const labelTop = wt + W.fy - (W.cs / 2 * 1.12 + W.cs * .1) - Math.max(...W.lbls.map(l => l.offsetHeight)) - 4;   // where the names reach at the top of the dial
     const top = pr.bottom + 14, room = Math.max(40, Math.min(labelTop, wt + W.fy - W.cs) - 10 - top);
     W.pl.style.setProperty('--plr', Math.ceil(LIST.length / 2));
-    let f = 14; W.pl.style.setProperty('--plf', f + 'px');
+    let f = 11.5; W.pl.style.setProperty('--plf', f + 'px');   // capped so the list stays quiet next to the preview
     while ((W.pl.offsetHeight > room || W.pl.scrollWidth > W.pl.clientWidth + 1) && f > 6.5) { f -= .3; W.pl.style.setProperty('--plf', f + 'px'); }
     document.documentElement.style.setProperty('--plt', (top + Math.max(0, (room - W.pl.offsetHeight) / 2)) + 'px');
   }
