@@ -130,7 +130,7 @@
 /* ── data: same projects as the live index; Experiences & Culture sits under Brands here ── */
 const INDEX_CATS = [
   { id: 'music', label: 'Music', items: [
-    [13, 'Warner Records'], [0, 'Amazon Music'], [15, 'Netflix'], [3, 'Secretly Canadian'], [12, 'Disney Music Group'] ] },
+    [13, 'Warner Records'], [0, 'Amazon Music'], [15, 'Netflix'], [3, 'Secretly Canadian'], [12, 'Disney Music Group'], [4, 'UnitedMasters'] ] },
   { id: 'brands', label: 'Brands', items: [
     [10, 'Luka Dončić'], [18, 'NBA All-Star Weekend'], [6, 'Nike'], [14, 'Red Bull'], [16, 'DreamWorks'],
     [11, 'Luka Dončić Foundation'], [5, 'TikTok'], [4, 'UnitedMasters'],
@@ -157,7 +157,8 @@ const W = { el: $('.wheel'), tabs: $('.tabs'), prev: $('.prev'), imgs: [...docum
   marker: $('.marker'), cat: 'all', pos: 0, target: 0, raf: 0, cur: -1, flip: 0, fine: matchMedia('(hover: hover) and (pointer: fine)').matches };
 if (!W.fine) $('.hint-d').textContent = 'Spin to explore. Tap to view project.';
 
-const LIST = INDEX_CATS.flatMap(c => c.items.map(it => [...it, c.id])).sort((a, b) => a[1].localeCompare(b[1], 'en', { sensitivity: 'base' }));
+// one entry per project; it[2] lists every category it sits in (e.g. UnitedMasters is Music and Brands)
+const LIST = Object.values(INDEX_CATS.reduce((o, c) => { c.items.forEach(([k, n]) => { (o[k] = o[k] || [k, n, []])[2].push(c.id); }); return o; }, {})).sort((a, b) => a[1].localeCompare(b[1], 'en', { sensitivity: 'base' }));
 const N = LIST.length;
 W.el.insertAdjacentHTML('beforeend', LIST.map(([k, brand], i) =>
   `<button type="button" class="card" role="option" data-i="${i}" data-project="${k}" aria-label="${brand}" style="background-image:url(${prevImg(k)})">${cardVid(k) && !NO_MOTION ? `<video muted loop playsinline preload="none" data-src="${cardVid(k)}" aria-hidden="true"></video>` : ''}</button><span class="lbl" data-i="${i}" aria-hidden="true">${brand}</span>`).join('')
@@ -179,11 +180,11 @@ W.pl.addEventListener('click', e => { if (W.justDragged) return; const b = e.tar
 W.tabs.innerHTML = [{ id: 'all', label: 'All' }, ...INDEX_CATS].map(c => `<button type="button" class="tab${c.id === 'all' ? ' is-on' : ''}" data-cat="${c.id}">${c.label}</button>`).join('');
 
 // ALL: every card in full colour; a category keeps its cards (names in red) and dims the rest
-const on = t => W.cat === 'all' || LIST[((Math.round(t) % N) + N) % N][2] === W.cat;
+const on = t => W.cat === 'all' || LIST[((Math.round(t) % N) + N) % N][2].includes(W.cat);
 function setCat(cat) {
   W.cat = cat;
   W.tabs.querySelectorAll('.tab').forEach(t => t.classList.toggle('is-on', t.dataset.cat === cat));
-  LIST.forEach((it, i) => { const m = cat !== 'all' && it[2] === cat; W.lbls[i].classList.toggle('hl', m); W.cards[i].classList.toggle('dim', cat !== 'all' && !m); W.pls[i].classList.toggle('dim', cat !== 'all' && !m); });
+  LIST.forEach((it, i) => { const m = cat !== 'all' && it[2].includes(cat); W.lbls[i].classList.toggle('hl', m); W.cards[i].classList.toggle('dim', cat !== 'all' && !m); W.pls[i].classList.toggle('dim', cat !== 'all' && !m); });
   if (!on(W.target)) go(snapOn(W.target));
 }
 W.tabs.addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) setCat(t.dataset.cat); });
