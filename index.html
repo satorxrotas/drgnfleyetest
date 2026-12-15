@@ -4694,7 +4694,8 @@
         mosaicImages: [],
         // scenes, in order (each also flies through THE WORK gallery)
         imageRows: [
-          { items: [{ src: 'lilluka_film.mp4', poster: 'lilluka_film_poster.jpg' }], ch: 'FILM', label: 'Film' },
+          { items: [{ src: 'lilluka_film.mp4', poster: 'lilluka_film_poster.jpg', sound: true }], ch: 'FILM', label: 'Film' },
+          { items: [{ src: 'lilluka_recap.mp4', poster: 'lilluka_recap_poster.jpg', sound: true }], ch: 'RECAP', label: 'Recap' },
           { items: ['lilluka_event_shot.jpg', 'lilluka_event_statue.jpg', { src: 'lilluka_gameover.mp4', poster: 'lilluka_gameover_poster.jpg' }], ch: 'EXPERIENCE', label: 'The Experience' },
           { items: ['lilluka_merch_hoodie_profile.jpg', 'lilluka_merch_gameover_hoodie.jpg', 'lilluka_merch_heart_tee.jpg'], ch: 'MERCH', label: 'Merch' },
           { items: [{ src: 'lilluka_merchdrop.mp4', poster: 'lilluka_merchdrop_poster.jpg' }, { src: 'lilluka_clothes.mp4', poster: 'lilluka_clothes_poster.jpg' }], ch: 'MERCH' },
@@ -5830,8 +5831,11 @@
                   const el = /\.(mp4|webm|mov)$/i.test(src)
                     ? `<video src="${src}"${typeof it === 'object' && it.poster ? ` poster="${it.poster}"` : ''}${asp} muted loop playsinline preload="metadata"></video>`
                     : `<img src="${stageAsset(src)}" alt="${d.title}"${asp} />`;
-                  // a caption (e.g. a view count) sits on the bottom edge of its picture / clip
-                  return typeof it === 'object' && it.caption ? `<div class="lbs-media-item">${el}<span class="lbs-media-cap">${it.caption}</span></div>` : el;
+                  // a caption (e.g. a view count) sits on the bottom edge of its picture / clip;
+                  // a clip marked sound: true gets the mute / unmute button
+                  const snd = typeof it === 'object' && it.sound && /\.(mp4|webm|mov)$/i.test(src);
+                  const cap = typeof it === 'object' && it.caption ? `<span class="lbs-media-cap">${it.caption}</span>` : '';
+                  return cap || snd ? `<div class="lbs-media-item">${el}${snd ? `<button class="lb-mute-btn" type="button" aria-label="Unmute video">${MUTE_ICON_OFF}${MUTE_ICON_ON}</button>` : ''}${cap}</div>` : el;
                 }).join('')}</div>${dl}</div>`;
               }
               if (b.kind === 'song') return `<div class="lbs-beat lbs-beat--song">${label}
