@@ -200,7 +200,7 @@ function measure() {
   W.mob = vw <= 750;
   const r = W.el.getBoundingClientRect(); W.w = r.width; W.h = r.height;
   if (!W.mob) {
-    W.cs = Math.round(Math.max(76, Math.min(vw * .078, vh * .15)));          // card size
+    W.cs = Math.round(Math.max(60, Math.min(vw * .06, vh * .115)));          // card size
     W.R = W.cs * 3.3;                                                        // ring radius
     W.fx = vw * .2;                                                           // where the selected card sits
     W.cx = W.fx - W.R; W.cy = vh * .5;                                        // ring centre, off the left edge

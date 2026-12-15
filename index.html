@@ -1380,7 +1380,7 @@
     .lbs-credits { margin-top: 1.75em; font-style: italic; font-weight: 400; }
     @media (max-width: 750px) {
       .lbs-beat.lbs-beat--desc { font-size: .9rem; line-height: 1.3; }
-      .lbs-pills { justify-content: center; gap: .6em .8em; margin-bottom: 1.5em; }
+      .lbs-pills { justify-content: flex-start; gap: .6em .8em; margin-bottom: 1.5em; }
       .lbs-pill { min-width: 0; padding: 1.1em 1.4em; }
       .lbs-beat--desc .lbs-sub { margin-bottom: 1.6em; }
     }   /* replaced by "scroll to explore" above the chapter bar */
@@ -1554,7 +1554,7 @@
     .lbs-case--two { display: grid; grid-template-columns: 1fr 1.25fr; gap: 3.2rem; align-items: start; }
     .lbs-case-col .lbs-beat-label { margin-bottom: 0.7rem; }
     @media (max-width: 750px) {
-      .lbs-beat.lbs-beat--case2 { width: 86vw; text-align: center; font-size: 0.86rem; line-height: 1.5; }
+      .lbs-beat.lbs-beat--case2 { width: 86vw; text-align: left; font-size: 0.86rem; line-height: 1.5; }
       .lbs-case--two { grid-template-columns: 1fr; gap: 1.2rem; }
     }
     .lbs-beat.lbs-beat--long { width: min(44rem, 84vw); font-size: clamp(0.88rem, 0.95vw, 1.05rem); line-height: 1.55; }
@@ -1685,6 +1685,7 @@
       .lbs-nav-menu { width: 62vw; bottom: -0.6rem; padding-bottom: calc(0.6rem + 0.66rem + 1.1rem - 0.55rem + 0.6rem); }
       .lbs-nav-menu button { font-size: 0.66rem; padding: 0.95rem 0.6rem; }
       .lbs-beat, .lbs-beat--side { text-align: center; width: 84vw; }
+      .lbs-beat.lbs-beat--desc, .lbs-beat.lbs-beat--long, .lbs-beat.lbs-beat--case { text-align: left; }   /* paragraphs read left-aligned on every screen */
       .lbs-beat.lbs-beat--desc { width: calc(100vw - 40px); }
     }
 
