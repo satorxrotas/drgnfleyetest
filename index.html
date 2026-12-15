@@ -1378,6 +1378,12 @@
     .lbs-ov-label { display: block; margin-bottom: 1.1em; color: #e8251c; font: 700 1.05em/1 'Cereal', 'Helvetica Neue', Helvetica, Arial, sans-serif; text-transform: uppercase; letter-spacing: 0; }
     .lbs-ov { margin: 0; }
     .lbs-credits { margin-top: 1.75em; font-style: italic; font-weight: 400; }
+    /* opening screen v3: client in red, ROLE:: line, OVERVIEW, copy, plain credits well below */
+    .lbs-beat--desc h2 { margin-bottom: .45em; }
+    .lbs-client { color: #e8251c; font: 700 1.15em/1.1 'Cereal', 'Helvetica Neue', Helvetica, Arial, sans-serif; text-transform: uppercase; letter-spacing: 0; margin: 0 0 2.3em; }
+    .lbs-role { display: flex; gap: 2.4em; align-items: baseline; margin: 0 0 2.3em; font: 700 .62em/1.3 'Cereal', 'Helvetica Neue', Helvetica, Arial, sans-serif; text-transform: uppercase; color: #fff; }
+    .lbs-role-k { flex: none; }
+    .lbs-beat--desc .lbs-credits { margin-top: 5.5em; font-style: normal; font-weight: 400; font-size: .74em; line-height: 1.3; color: rgba(240, 237, 230, .92); }
     @media (max-width: 750px) {
       .lbs-beat.lbs-beat--desc { font-size: .9rem; line-height: 1.3; }
       .lbs-pills { justify-content: flex-start; gap: .6em .8em; margin-bottom: 1.5em; }
@@ -2290,6 +2296,7 @@
       opacity: 0;
     }
     #lb-transition.active { pointer-events: auto; opacity: 1; }
+    #lb-transition .lb-tiles { position: absolute; inset: 0; width: 100%; height: 100%; }
 
     .lb-sq {
       background: #e10600;
@@ -4919,7 +4926,7 @@
             : `<img src="${d.hero}" alt="${d.title}" />`));
       // stage layout wins over the wheel; reduced-motion visitors get the regular page
       const useStage = !!d.stageLayout && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      STAGE.plan = null; STAGE.ch = -1; STAGE.letters = null; stageViewerReset();
+      STAGE.plan = null; STAGE.ch = -1; STAGE.letters = null; STAGE.advancing = false; stageViewerReset();
       lbBody.classList.toggle('lb-stage', useStage);
       lbBody.classList.toggle('lb-wheel', !!d.wheelLayout && !useStage);
       document.getElementById('lb-panel').classList.toggle('lb-see-through', !!(d.wheelLayout && d.wheelSeeThrough));
@@ -5783,17 +5790,27 @@
            <button class="lb-mute-btn" type="button" aria-label="Unmute video">${MUTE_ICON_OFF}${MUTE_ICON_ON}</button>`
         : (heroSrc ? `<img src="${heroSrc}" alt="${d.title}" style="width:100%;height:100%;object-fit:cover;display:block" />` : '');
       const sub = [d.artist, d.collaborators].filter(Boolean).join(' &nbsp;·&nbsp; ');
+      // opening screen: the client (from its "Client:" credit) in red, the roles as one line, and the remaining
+      // credits below the overview (minus the line that only names David Maxwell's role, which ROLE:: already says)
+      const OP = (() => {
+        const cr = d.credits || [], cl = cr.find(c => /^client\s*:/i.test(c));
+        const rl = d.roles || [];
+        return {
+          client: cl ? cl.replace(/^client\s*:\s*/i, '') : '',
+          roles: rl.length < 2 ? (rl[0] || '') : rl.slice(0, -1).join(', ') + ' &amp; ' + rl[rl.length - 1],
+          credits: cr.filter(c => c !== cl && !/:\s*David Maxwell\s*$/i.test(c))
+        };
+      })();
       return `
         <div class="lbs-track">
           <div class="lbs-stage">
             ${heroSrc ? `<div class="lbs-hero">${heroMedia}</div>` : ''}
             <div class="lbs-beat lbs-beat--side lbs-beat--desc">
               <h2 id="lb-title">${titleHTML(d.title)}</h2>
-              ${sub ? `<div class="lbs-sub">${sub}</div>` : ''}
-              ${d.honor ? `<div class="lbs-honor">${d.honor}</div>` : ''}
-              ${(d.roles || []).length ? `<div class="lbs-pills">${d.roles.map(r => `<span class="lbs-pill">${r}</span>`).join('')}</div>` : ''}
+              ${OP.client ? `<div class="lbs-client">${OP.client}</div>` : ''}
+              ${OP.roles ? `<div class="lbs-role"><span class="lbs-role-k">Role::</span><span class="lbs-role-v">${OP.roles}</span></div>` : ''}
               ${P.desc.length ? `<span class="lbs-ov-label">Overview</span><div class="lbs-ov">${P.desc[0]}</div>` : ''}
-              ${(d.credits || []).length ? `<div class="lbs-credits">${d.credits.join('<br>')}</div>` : ''}
+              ${OP.credits.length ? `<div class="lbs-credits">${OP.credits.join('<br>')}</div>` : ''}
               <button class="lbs-down" type="button" aria-label="Scroll down"><span aria-hidden="true"></span></button>
             </div>
             ${P.beats.map(b => {
@@ -5934,7 +5951,7 @@
         const nodes = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         while (tw.nextNode()) {
           const n = tw.currentNode;
-          if (!n.nodeValue.trim() || n.parentElement.closest('h2, .lbs-sub, .lbs-honor, .lbs-beat-label, .lbs-pill, .lbs-ov-label, button')) continue;
+          if (!n.nodeValue.trim() || n.parentElement.closest('h2, .lbs-sub, .lbs-honor, .lbs-beat-label, .lbs-pill, .lbs-ov-label, .lbs-client, .lbs-role, button')) continue;
           nodes.push(n);
         }
         const words = [];
@@ -5985,11 +6002,8 @@
       // so jumping back to the top is invisible and the scroll simply carries on.
       const atBottom = lbBody.scrollTop >= lbBody.scrollHeight - lbBody.clientHeight - 2;
       const W = atBottom && t > T.end ? 1 : sRange(t, T.end, T.loopEnd);
-      if (W > 0.9 && lbBody.scrollTop >= lbBody.scrollHeight - lbBody.clientHeight - 2) {
-        lbBody.scrollTo({ top: 0, behavior: 'instant' });
-        stageRequest();
-        return;
-      }
+      // past the last scene: on to the next project (tile transition), before this one's opening scene can fade back in
+      if (W > 0.18 && !STAGE.advancing && !isTransitioning) { STAGE.advancing = true; nextProject(); }
       const wIn = sOut(sRange(W, 0.35, 1));   // the opening scene fading back in
 
       // ── chapter bar: marker line, fill, and the swell/warp lens on the letters
@@ -6715,60 +6729,70 @@
     }
 
     // Animate squares IN (cover), call midCallback at peak, then animate OUT (reveal)
+    /* Project-to-project transition — the site's intro tile reveal, full screen. A grid of square tiles switches on
+       roughly top to bottom (random stagger): a colour flash → a pixelated neon glitch tile (some flicker back) →
+       solid black. The page swaps underneath, then the tiles switch off the same way, revealing the next project. */
     function runTransition(midCallback) {
       if (isTransitioning) return;
       isTransitioning = true;
-
-      const { cols, rows } = buildTransitionGrid();
-      const squares = lbTransition.querySelectorAll('.lb-sq');
-      const cx = cols / 2, cy = rows / 2;
-      const indexed = Array.from(squares).map((sq, i) => ({
-        sq, d: lbDist(i % cols, Math.floor(i / cols), cx, cy)
-      }));
-      const maxD = Math.max(...indexed.map(s => s.d));
-      const duration = 650;
-
-      lbTransition.classList.add('active');
-
-      // Phase 1: squares ripple IN from centre
-      let startIn = null;
-      function tickIn(ts) {
-        if (!startIn) startIn = ts;
-        const pct = Math.min((ts - startIn) / duration, 1);
-        indexed.forEach(({ sq, d }) => {
-          if (pct >= (d / maxD) * 0.8 && !sq.classList.contains('show'))
-            sq.classList.add('show');
-        });
-        if (pct < 1) {
-          requestAnimationFrame(tickIn);
-        } else {
-          // All covered — run the content swap
-          midCallback();
-          lbBody.scrollTop = 0;
-
-          // Phase 2: squares ripple OUT from centre
-          let startOut = null;
-          function tickOut(ts2) {
-            if (!startOut) startOut = ts2;
-            const pct2 = Math.min((ts2 - startOut) / duration, 1);
-            indexed.forEach(({ sq, d }) => {
-              if (pct2 >= (d / maxD) * 0.8 && !sq.classList.contains('hide')) {
-                sq.classList.remove('show');
-                sq.classList.add('hide');
-              }
-            });
-            if (pct2 < 1) {
-              requestAnimationFrame(tickOut);
-            } else {
-              lbTransition.classList.remove('active');
-              lbTransition.innerHTML = '';
-              isTransitioning = false;
-            }
-          }
-          requestAnimationFrame(tickOut);
-        }
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { midCallback(); lbBody.scrollTop = 0; isTransitioning = false; return; }
+      const W = lbTransition.offsetWidth || innerWidth, H = lbTransition.offsetHeight || innerHeight;
+      const dpr = Math.min(1.5, devicePixelRatio || 1);
+      lbTransition.innerHTML = '<canvas class="lb-tiles"></canvas>';
+      const cv = lbTransition.firstChild, g = cv.getContext('2d');
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.scale(dpr, dpr);
+      const cs = Math.max(W / 22, 30), cols = Math.ceil(W / cs), rows = Math.ceil(H / cs);
+      const FLASH = ['#ffffff', '#26e6ff', '#33ff59', '#000000', '#ff1fd9'], NEON = ['#26e6ff', '#ff1fd9', '#33ff59'];
+      const cells = [];
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        const R = () => Math.random();
+        cells.push({ x: x * cs, y: y * cs, row: y / Math.max(1, rows - 1), r1: R(), fl: .05 + R() * .07, tn: .08 + R() * .14, flick: R() > .78,
+          flash: FLASH[Math.floor(R() * 5)], neon: NEON[Math.floor(R() * 3)], blk: R() < .5 ? 3 : 4 });
       }
-      requestAnimationFrame(tickIn);
+      const SPAN = .42, JIT = .26;                       // seconds: top-to-bottom sweep, random stagger
+      const glitchTile = (c, a) => {                      // pixelated neon tile with scanlines
+        const n = c.blk, bs = cs / n;
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+          g.globalAlpha = a * (.55 + Math.random() * .45);
+          g.fillStyle = c.neon; g.fillRect(c.x + i * bs, c.y + j * bs, Math.ceil(bs), Math.ceil(bs));
+        }
+        g.globalAlpha = .22 * a; g.fillStyle = '#000';
+        for (let yy = 0; yy < cs; yy += 3) g.fillRect(c.x, c.y + yy, cs, 1);
+        if (Math.random() < .3) { g.globalAlpha = .8 * a; g.fillStyle = c.neon; g.fillRect(c.x + (Math.random() - .5) * cs * .5, c.y + Math.random() * cs, cs, 2); }
+        g.globalAlpha = 1;
+      };
+      // state of one tile at local time e (seconds since it started): 'in' ends solid, 'out' ends clear
+      const drawCell = (c, e, dir) => {
+        const glt = e >= c.fl && (e < c.fl + c.tn || (c.flick && e > c.fl + c.tn + .1 && e < c.fl + c.tn + .2));
+        if (e < 0) { if (dir === 'out') { g.fillStyle = '#0a0a0a'; g.fillRect(c.x, c.y, cs + .5, cs + .5); } return; }
+        if (e < c.fl) { g.globalAlpha = .94; g.fillStyle = c.flash; g.fillRect(c.x, c.y, cs + .5, cs + .5); g.globalAlpha = 1; return; }
+        if (glt) { if (dir === 'in') { g.fillStyle = '#0a0a0a'; g.fillRect(c.x, c.y, cs + .5, cs + .5); } glitchTile(c, 1); return; }
+        if (dir === 'in') { g.fillStyle = '#0a0a0a'; g.fillRect(c.x, c.y, cs + .5, cs + .5); }
+      };
+      const LEN = SPAN + JIT + .1 + .22 + .2;             // until the last tile has settled
+      const run = (dir, done) => {
+        let t0 = 0;
+        const tick = ts => {
+          if (!t0) t0 = ts;
+          const t = (ts - t0) / 1000;
+          g.clearRect(0, 0, W, H);
+          cells.forEach(c => drawCell(c, t - (c.row * SPAN + c.r1 * JIT), dir));
+          if (t < LEN) requestAnimationFrame(tick); else done();
+        };
+        requestAnimationFrame(tick);
+      };
+      lbTransition.classList.add('active');
+      run('in', () => {
+        g.fillStyle = '#0a0a0a'; g.fillRect(0, 0, W, H);
+        midCallback();
+        lbBody.scrollTop = 0;
+        cells.forEach(c => { c.r1 = Math.random(); c.flick = Math.random() > .78; c.flash = FLASH[Math.floor(Math.random() * 5)]; c.neon = NEON[Math.floor(Math.random() * 3)]; });
+        setTimeout(() => run('out', () => {
+          lbTransition.classList.remove('active');
+          lbTransition.innerHTML = '';
+          isTransitioning = false;
+        }), 140);                                        // a beat for the next project to lay out underneath
+      });
     }
 
     // archived projects stay in the index + flying gallery, but open the inquire callout instead
