@@ -5667,28 +5667,9 @@
       // execution reads as one paragraph (a bold role line keeps its own line)
       const exec = stageParas(d.execution);
       const chunks = exec.length ? [exec.reduce((acc, p) => acc + (/<\/strong>$/i.test(acc) ? '<br>' : ' ') + p)] : [];
-      const teamSub = (d.awards ? `<span class="lbs-beat-label lbs-beat-label--sub">Awards</span>${d.awards}` : '')
-        + (d.extendedTeam ? `<span class="lbs-beat-label lbs-beat-label--sub">Extended Team</span>${d.extendedTeam}` : '');
-      if (teamSub && !d.impact && chunks.length) chunks[chunks.length - 1] += teamSub;
-      // CASE STUDY: execution and strategy share one slide — side by side on desktop, stacked on phones
-      const strat = stageParas(d.strategy);
-      const caseCols = [];
-      if (chunks.length) caseCols.push(`<div class="lbs-case-col"><span class="lbs-beat-label">Execution</span>${chunks.join('<br><br>')}</div>`);
-      if (strat.length) caseCols.push(`<div class="lbs-case-col"><span class="lbs-beat-label">Strategy</span>${strat.join('<br><br>')}</div>`);
-      const caseLen = caseCols.join('').replace(/<[^>]+>/g, '').length;
-      if (caseCols.length > 1 && window.innerWidth <= 750 && caseLen > 650) {
-        // phones: a long case study would have to shrink below readable size on one screen,
-        // so it plays as two slides in a row, still inside the one CASE STUDY chapter
-        caseCols.forEach(c => beats.push({ ch: 'CASE STUDY', isCase: true, cols: 1, html: `<div class="lbs-case">${c}</div>` }));
-      } else if (caseCols.length) beats.push({ ch: 'CASE STUDY', isCase: true, cols: caseCols.length,
-        html: `<div class="lbs-case${caseCols.length > 1 ? ' lbs-case--two' : ''}">${caseCols.join('')}</div>` });
-      if (d.impact) beats.push({ ch: 'CASE STUDY', label: 'Impact', html: d.impact
-        + teamSub });
-      const manifesto = stageParas(d.manifesto).reduce((acc, p) => {   // a short sign-off ("— NIKE") stays with the paragraph before it
-        if (acc.length && p.replace(/<[^>]+>/g, '').length < 40) acc[acc.length - 1] += '<br><br>' + p; else acc.push(p);
-        return acc;
-      }, []).join('<br><br>');
-      if (manifesto) beats.push({ ch: 'MANIFESTO', html: manifesto, label: 'Manifesto', kind: 'quote' });
+      // CASE STUDY (the end of each project): only the extended team now. Execution / strategy / impact / awards /
+      // manifesto copy stays in the data but is no longer shown.
+      if (d.extendedTeam) beats.push({ ch: 'CASE STUDY', isCase: true, cols: 1, label: 'Extended Team', html: d.extendedTeam });
       // song sections: logo + music video on the song's colour
       (d.videoShowcase || []).forEach((v, i) => {
         const ch = d.stageSongsLabel || 'VIDEOS';
