@@ -1589,14 +1589,15 @@
     /* clips — one element per clip, used by both the burst and the carousel */
     .lbs-card {
       left: 50%; top: 50%;
-      background: #111;
+      background: #000; overflow: hidden;
       opacity: 0;
       cursor: pointer;
       will-change: transform, opacity, filter;
     }
     .lbs-card video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .lbs-card > img, .lbs-card > video { transform: scale(1.012); }   /* no hairline of background at the edges */
     .lbs-card .lb-mute-btn { opacity: 0; pointer-events: none; transition: opacity 0.25s ease, background 0.2s, border-color 0.2s; }
-    .lbs-card.is-focus { cursor: default; box-shadow: 0 0 0 1px rgba(240, 237, 230, 0.55); }
+    .lbs-card.is-focus { cursor: default; }
     .lbs-card.is-focus .lb-mute-btn { opacity: 1; pointer-events: auto; }
     .lbs-count {
       left: 50%; top: 50%;
@@ -6210,6 +6211,7 @@
         const nW = m && (m.naturalWidth || m.videoWidth), nH = m && (m.naturalHeight || m.videoHeight);
         const asp = card.dataset.asp ? +card.dataset.asp : nW && nH ? nW / nH : 9 / 16;
         const cH = Math.min(vH, (vw * (mobile ? 0.9 : 0.7)) / asp), cW = cH * asp;
+        if (i === focus) { STAGE.focusW = cW; STAGE.focusH = cH; }   // the counter sits by the clip's real edges
         card.style.width = cW + 'px'; card.style.height = cH + 'px';
         card.style.marginLeft = (-cW / 2) + 'px'; card.style.marginTop = (-cH / 2) + 'px';
         let tf = '', o = 0, bright = 1, z = 0, origin = '50% 50%';
@@ -6307,7 +6309,11 @@
       if (count) {
         const co = vg * sClamp(1 - Math.abs(f - focus) * 3);
         count.textContent = String(focus + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
-        count.style.transform = `translate(${(vW / 2 + (mobile ? 10 : 20)).toFixed(1)}px, calc(-50% + ${vY.toFixed(1)}px))`;
+        // beside the clip's real right edge (wide photos included); below it when there's no room at the side (phones)
+        const fW = STAGE.focusW || vW, fH = STAGE.focusH || vH, side = !mobile && fW / 2 + 110 < vw / 2;
+        count.style.transform = side
+          ? `translate(${(fW / 2 + 20).toFixed(1)}px, calc(-50% + ${vY.toFixed(1)}px))`
+          : `translate(-50%, ${(vY + fH / 2 + 14).toFixed(1)}px)`;
         count.style.opacity = co.toFixed(3);
       }
       const hint = stage.querySelector('.lbs-hint');
