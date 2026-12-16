@@ -1460,7 +1460,7 @@
       cursor: zoom-out;
     }
     .lbs-viewer-close {
-      top: 1.1rem; right: 1.1rem;
+      top: 1.1rem; right: auto; left: auto;
       z-index: 9500;
       width: 2.6rem; height: 2.6rem;
       border-radius: 50%;
@@ -1496,6 +1496,7 @@
     .lbs-embed-play svg { width: 1.2rem; height: 1.2rem; margin-left: 0.15rem; }
     .lbs-card--embed.is-playing .lbs-embed-play { display: none; }
     .lbs-card .lbs-fs-btn { right: calc(1.25rem + 2.75rem + 0.5rem); }
+    .lbs-card .lbs-fs-btn.lbs-fs-corner { right: 1.25rem; }   /* no sound button: same distance from the top and the side */
     .lbs-card .lbs-fs-btn svg { width: 16px; height: 16px; }
     .lbs-hint {
       left: 50%;
@@ -1595,7 +1596,9 @@
       will-change: transform, opacity, filter;
     }
     .lbs-card video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .lbs-card > img, .lbs-card > video { transform: scale(1.012); }   /* no hairline of background at the edges */
+    .lbs-card > img, .lbs-card > video { transform: scale(1.012); }
+    .lbs-card img:fullscreen, .lbs-card video:fullscreen { object-fit: contain !important; background: #000; transform: none; width: 100%; height: 100%; }
+    .lbs-card img:-webkit-full-screen, .lbs-card video:-webkit-full-screen { object-fit: contain !important; background: #000; transform: none; width: 100%; height: 100%; }   /* no hairline of background at the edges */
     .lbs-card .lb-mute-btn { opacity: 0; pointer-events: none; transition: opacity 0.25s ease, background 0.2s, border-color 0.2s; }
     .lbs-card.is-focus { cursor: default; }
     .lbs-card.is-focus .lb-mute-btn { opacity: 1; pointer-events: auto; }
@@ -2431,7 +2434,7 @@
     /* ── pixel hamburger for the INDEX buttons; close X's and hamburgers have no outlines ── */
     .px-menu { --px: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%205%205%22%20fill%3D%22%23000%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%224%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%224%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%220%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%222%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22/%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22/%3E%3C/svg%3E"); width: 15px; height: 15px; }   /* 3×3 pixel dots on a 5×5 grid */
     #lb-list-toggle, #gallery-list-toggle,
-    #lb-close, #about-close, #gallery-close, #gallery-list-close, #lb-list-close, .lbs-viewer-close, #contact-close {
+    #lb-close, #about-close, #gallery-close, #gallery-list-close, #lb-list-close, #contact-close {
       border: 0 !important; background: none !important; box-shadow: none;
     }
     #lb-list-toggle, #gallery-list-toggle {
@@ -2444,7 +2447,9 @@
     #lb-list-toggle:hover, #lb-close:hover, #about-close:hover, #gallery-list-close:hover, #lb-list-close:hover,
     #contact-close:hover, .lbs-viewer-close:hover, #gallery-list-toggle.active:hover { color: #e10600 !important; }
     #gallery-close:hover, #gallery-list-toggle:not(.active):hover { color: #0a0a0a !important; opacity: 0.6; }
-    .lbs-viewer-close { filter: drop-shadow(0 1px 4px rgba(0,0,0,0.7)); }
+    /* the viewer's close: a round button like the expand / sound buttons, sitting under the expand button */
+    .lbs-viewer-close { display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,0.6); background: rgba(10,10,10,0.45); }
+    .lbs-viewer-close .px { width: 13px; height: 13px; }
     .lbs-viewer-close:hover { color: #e10600 !important; }
 
     /* ── PROJECT INDEX — category tabs, a rolling list of brands, and a preview of the hovered project ── */
@@ -5846,7 +5851,7 @@
             </div>` : `<div class="lbs-card${c.img ? ' lbs-card--img' : ''}" data-i="${i}">
               ${c.img ? `<img src="${stageAsset(c.src)}" alt="${d.title}" draggable="false" />`
                 : `<video src="${c.src}"${c.poster ? ` poster="${c.poster}"` : ''} muted loop playsinline preload="metadata"></video>`}
-              <button class="lb-mute-btn lbs-fs-btn" type="button" aria-label="View full screen">${FS_ICON}</button>
+              <button class="lb-mute-btn lbs-fs-btn${!c.img && c.sound ? '' : ' lbs-fs-corner'}" type="button" aria-label="View full screen">${FS_ICON}</button>
               ${!c.img && c.sound ? `<button class="lb-mute-btn" type="button" aria-label="Unmute video">${MUTE_ICON_OFF}${MUTE_ICON_ON}</button>` : ''}
             </div>`).join('')}
             ${P.clips.length ? `<div class="lbs-count"></div>
@@ -6304,7 +6309,15 @@
       const bg = stage.querySelector('.lbs-viewer-bg');
       if (bg) { bg.style.opacity = vg.toFixed(3); bg.style.pointerEvents = V && V.open ? 'auto' : 'none'; }
       const closeBtn = stage.querySelector('.lbs-viewer-close');
-      if (closeBtn) closeBtn.style.opacity = vg.toFixed(3);
+      if (closeBtn) {
+        const fc = stage.querySelector('.lbs-card.is-focus .lbs-fs-btn');
+        closeBtn.style.opacity = fc ? vg.toFixed(3) : '0';          // shows with the clip in front, under its expand button
+        closeBtn.style.pointerEvents = fc && V && V.open ? 'auto' : 'none';
+        if (fc) {
+          const sr = stage.getBoundingClientRect(), fb = fc.getBoundingClientRect();
+          if (fb.width) { closeBtn.style.left = (fb.left - sr.left) + 'px'; closeBtn.style.top = (fb.bottom - sr.top + 8) + 'px'; closeBtn.style.width = fb.width + 'px'; closeBtn.style.height = fb.height + 'px'; }
+        }
+      }
       const count = stage.querySelector('.lbs-count');
       if (count) {
         const co = vg * sClamp(1 - Math.abs(f - focus) * 3);
