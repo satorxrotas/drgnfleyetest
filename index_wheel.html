@@ -151,6 +151,13 @@ const cardVid = k => PREV_VIDEO.has(k) ? `index_card_${String(k).padStart(2, '0'
 const NO_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const toParent = msg => { try { window.parent.postMessage(msg, location.origin); } catch (e) {} };
 const openProject = k => { if (window.DRGI_FRAMED) toParent({ type: 'drgi-open', p: k }); else location.href = 'index.html?view=project&p=' + k; };
+// on the David Maxwell site: the menu button sits on the parent page's X line (sent down by the DRGNFLEYE page)
+addEventListener('message', e => {
+  if (e.source !== window.parent || !e.data || e.data.type !== 'drg-embed-row') return;
+  const m = document.querySelector('.hbtn.menu'); if (!m) return;
+  m.style.translate = ''; const r = m.getBoundingClientRect();
+  m.style.translate = '0 ' + (+e.data.y - (r.top + r.height / 2)).toFixed(1) + 'px';
+});
 const closeIndex = home => { if (window.DRGI_FRAMED) toParent({ type: 'drgi-close', home: !!home }); else location.href = 'index.html'; };
 // header links: in the frame they close the index (the logo also goes back to the home screen)
 document.querySelectorAll('a.hbtn, #logo').forEach(a => a.addEventListener('click', e => { if (!window.DRGI_FRAMED) return; e.preventDefault(); closeIndex(a.id === 'logo'); }));

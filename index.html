@@ -6945,6 +6945,31 @@
       if ((window.DRG_EMBED || PI.fromIndex) && wasOpen && typeof openIndex === 'function') openIndex();   // opened from the index (or embedded): back to it
       if (wasOpen) window.drgEmbedProject && window.drgEmbedProject(false);
     }
+    // embedded on the David Maxwell site: line the hamburger (and the project title beside it) up with the parent's X
+    if (window.DRG_EMBED) (() => {
+      let row = null;
+      const sync = () => {
+        if (row == null) return;
+        const bar = document.getElementById('lb-topbar');
+        const items = [document.getElementById('home-index'), ...(bar ? [...bar.children] : [])].filter(Boolean);
+        items.forEach(el => {
+          el.style.translate = '';
+          const r = el.getBoundingClientRect(); if (!r.height) return;
+          el.style.translate = '0 ' + (row - (r.top + r.height / 2)).toFixed(1) + 'px';
+        });
+        const pf = document.querySelector('#pindex .pi-frame');
+        if (pf) try { const fr = pf.getBoundingClientRect(); pf.contentWindow.postMessage({ type: 'drg-embed-row', y: row - fr.top }, location.origin); } catch (e) {}
+      };
+      window.drgRowSync = sync;
+      window.addEventListener('message', (e) => {
+        if (e.source !== window.parent || !e.data || e.data.type !== 'drg-embed-row') return;
+        row = +e.data.y; sync();
+      });
+      window.addEventListener('resize', () => setTimeout(sync, 60));
+      // the lightbox / index open and settle after the first message: re-check as they do
+      let pend = 0;
+      new MutationObserver(() => { if (row != null && !pend) pend = setTimeout(() => { pend = 0; sync(); }, 80); }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    })();
     // embedded: the parent page's back-to-index button
     if (window.DRG_EMBED) window.addEventListener('message', (e) => {
       if (e.source !== window.parent || !e.data || e.data.type !== 'drg-embed-back') return;
@@ -7117,8 +7142,8 @@
     function piFrameEl() {
       if (PI.frame) return PI.frame;
       const f = document.createElement('iframe');
-      f.className = 'pi-frame'; f.title = 'Project index'; f.src = 'index_wheel.html?v=3';
-      f.addEventListener('load', () => { f.classList.add('ready'); piFrameTell(PI.el.classList.contains('open') ? 'drgi-show' : 'drgi-hide'); });
+      f.className = 'pi-frame'; f.title = 'Project index'; f.src = 'index_wheel.html?v=4';
+      f.addEventListener('load', () => { f.classList.add('ready'); piFrameTell(PI.el.classList.contains('open') ? 'drgi-show' : 'drgi-hide'); if (window.drgRowSync) window.drgRowSync(); });
       PI.el.appendChild(f);
       return (PI.frame = f);
     }
