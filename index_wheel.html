@@ -86,7 +86,7 @@
     .card video { transform: scale(1.04); }
     .card:has(video.is-on) { background-image: none !important; background-color: #000; }
     .prev .req { position: absolute; left: 1rem; bottom: .9rem; z-index: 2; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
-    .hint { position: absolute; z-index: 5; left: 0; right: 0; bottom: 5vh; text-align: center; font-size: clamp(.66rem, .74vw, .95rem); font-weight: 400; color: rgba(240,237,230,.48); pointer-events: none; }
+    .hint { position: absolute; z-index: 5; left: 0; right: 0; bottom: 5vh; text-align: center; font-size: clamp(.62rem, .68vw, .85rem); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(240,237,230,.55); pointer-events: none; }   /* caps, like every call to action on the site */
     .tag { position: absolute; right: 1.6rem; bottom: 1.4rem; font-size: .58rem; letter-spacing: .2em; text-transform: uppercase; color: rgba(240,237,230,.3); }
 
     /* ── phones: preview on top, the wheel becomes a dial along the bottom ── */
@@ -101,7 +101,7 @@
       .prev { aspect-ratio: 16 / 9; border-radius: 14px; }
       .pv { top: calc(13.5svh + 4.2rem); }   /* clear space between the filters and the title */
       @media (max-height: 760px) { .tabs { top: 10svh; left: 11vw; right: 11vw; } .pv { top: calc(10svh + 3.7rem); left: 11vw; width: 78vw; } .plist { left: 11vw !important; width: 78vw !important; } }
-      .hint { bottom: auto; font-size: .72rem; z-index: 6; }
+      .hint { bottom: auto; font-size: .58rem; letter-spacing: .1em; z-index: 6; }
       /* two columns, placed by script in the gap between the preview and the dial (and shrunk if that gap is tight) */
       .plist { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--plr, 11), auto);
         grid-template-columns: repeat(2, max-content); justify-content: space-between; column-gap: .8rem;
@@ -127,7 +127,7 @@
   <div class="pv"><p class="ptitle"></p>
     <figure class="prev" role="button" aria-label="Open project" style="margin:0"><img alt="" /><img alt="" /><video muted loop playsinline preload="none" aria-hidden="true"></video><span class="req"></span></figure>
   </div>
-  <p class="hint" style="margin:0"><span class="hint-d">Spin to explore. Click to view project.</span></p>
+  <p class="hint" style="margin:0"><span class="hint-d">Spin to explore &middot; Click to view project</span></p>
 
 <script>
 /* ── data: same projects as the live index; Experiences & Culture sits under Brands here ── */
@@ -165,7 +165,7 @@ document.querySelectorAll('a.hbtn, #logo').forEach(a => a.addEventListener('clic
 const $ = s => document.querySelector(s);
 const W = { el: $('.wheel'), tabs: $('.tabs'), prev: $('.prev'), imgs: [...document.querySelectorAll('.prev img')], vid: $('.prev video'), req: $('.prev .req'),
   marker: $('.marker'), cat: 'all', pos: 0, target: 0, raf: 0, cur: -1, flip: 0, fine: matchMedia('(hover: hover) and (pointer: fine)').matches };
-if (!W.fine) $('.hint-d').textContent = 'Spin to explore. Tap to view project.';
+if (!W.fine) $('.hint-d').textContent = 'Spin to explore \u00b7 Tap to view project';
 
 // one entry per project; it[2] lists every category it sits in (e.g. UnitedMasters is Music and Brands)
 const LIST = Object.values(INDEX_CATS.reduce((o, c) => { c.items.forEach(([k, n]) => { (o[k] = o[k] || [k, n, []])[2].push(c.id); }); return o; }, {})).sort((a, b) => a[1].localeCompare(b[1], 'en', { sensitivity: 'base' }));
