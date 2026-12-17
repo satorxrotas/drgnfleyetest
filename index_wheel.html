@@ -65,14 +65,14 @@
     .plist { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
     .plist { position: absolute; z-index: 4; left: var(--lx, 34.5vw); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-start; }
     .pl { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; white-space: nowrap; color: #f0ede6;
-      font-weight: 600; font-size: clamp(.66rem, .74vw, .95rem); line-height: 1.22; letter-spacing: .01em; text-transform: uppercase; transition: color .2s, opacity .25s; }
+      font-weight: 600; font-size: clamp(.8rem, 1vw, 1.05rem); line-height: 1.22;   /* never smaller than the ALL / MUSIC / BRANDS tabs */ letter-spacing: .01em; text-transform: uppercase; transition: color .2s, opacity .25s; }
     .pl:hover { opacity: .65; }
     .pl.dim { opacity: .28; }
     .pl.is-cur { color: #e10600; opacity: 1; }
 
     /* ── preview ── */
-    .pv { position: absolute; z-index: 2; right: 4.5vw; width: 38vw; top: 50%; transform: translateY(-50%); }   /* the image is centred on the page, level with the arrow */
-    .ptitle { position: absolute; left: 0; right: 0; bottom: 100%; margin: 0 0 .9em; min-height: 1.2em; color: #e10600; font-weight: 600; font-size: clamp(.66rem, .74vw, .95rem); letter-spacing: .01em; text-transform: uppercase; line-height: 1.2; }
+    .pv { position: absolute; z-index: 2; right: 4.5vw; width: var(--pvw, 42vw); top: 50%; transform: translateY(-50%); }   /* the image is centred on the page, level with the arrow */
+    .ptitle { position: absolute; left: 0; right: 0; bottom: 100%; margin: 0 0 .9em; min-height: 1.2em; color: #e10600; font-weight: 600; font-size: clamp(.8rem, 1vw, 1.05rem); letter-spacing: .01em; text-transform: uppercase; line-height: 1.2; }
     /* same shape as the live index preview (2.2 : 1), so the previews frame the way they were made */
     .prev { position: relative; width: 100%; aspect-ratio: 2.2 / 1; border-radius: clamp(12px, 1.2vw, 22px); overflow: hidden; background: #141414; cursor: pointer; }
     .prev img, .prev video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s ease; }
@@ -204,12 +204,13 @@ function measure() {
   W.mob = vw <= 750;
   const r = W.el.getBoundingClientRect(); W.w = r.width; W.h = r.height;
   if (!W.mob) {
-    W.cs = Math.round(Math.max(48, Math.min(vw * .048, vh * .092)));          // card size
+    W.cs = Math.round(Math.max(56, Math.min(vw * .06, vh * .115)));           // card size
     W.R = W.cs * 3.3;                                                        // ring radius
     W.fx = vw * .2;                                                           // where the selected card sits
     W.cx = W.fx - W.R; W.cy = vh * .5;                                        // ring centre, off the left edge
     W.step = (W.cs * 1.5) / W.R;                                              // angle between cards
-    W.ls = Math.max(10, Math.round(W.cs * .1));
+    const tabPx = parseFloat(getComputedStyle($('.tab')).fontSize) || 13;
+    W.ls = Math.ceil(Math.max(tabPx, W.cs * .15));                            // names on the wheel: at least the tabs' size
   } else {
     W.cs = Math.round(Math.max(50, Math.min(vw * .16, W.h * .26)));
     W.R = vw * .62;                                                          // a tight dial, like a watch bezel
@@ -254,7 +255,10 @@ function measure() {
     const ar = W.fx + W.cs * .6 + W.cs * .22 + W.ls * 1.6 + Math.max(...W.lh) + W.cs * .45;
     W.marker.style.transform = `translate(${ar.toFixed(1)}px, ${(W.cy - 9).toFixed(1)}px)`;
     document.documentElement.style.setProperty('--ww', Math.ceil(ar - 6) + 'px');                     // the wheel stops short of the arrow
-    document.documentElement.style.setProperty('--lx', Math.max(ar + 50, vw * .3) + 'px');            // the list starts just past it
+    const lx = Math.max(ar + 50, vw * .3);
+    document.documentElement.style.setProperty('--lx', lx + 'px');            // the list starts just past it
+    const room = vw * .955 - (lx + W.pl.offsetWidth + Math.max(36, vw * .035));
+    document.documentElement.style.setProperty('--pvw', Math.round(Math.max(vw * .26, Math.min(vw * .42, room))) + 'px');   // the preview takes the room left
   }
 }
 // a name wider than the gap between two cards goes on two lines, broken at the space nearest its middle
