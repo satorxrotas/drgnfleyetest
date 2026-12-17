@@ -1340,6 +1340,12 @@
       will-change: transform, opacity;
     }
     .lbs-hero video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    /* loading percentage, centred in a video's box while it buffers */
+    .ld-pct { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; pointer-events: none;
+      font: 600 12px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .12em; color: #f0ede6;
+      padding: .55em .8em; background: rgba(10,10,10,.55); border-radius: 3px; font-variant-numeric: tabular-nums;
+      opacity: 0; transition: opacity .25s; }
+    .ld-pct.on { opacity: 1; }
     /* opening screen: title + description sit beside the banner */
     #lb-title .t-part { white-space: nowrap; }
     .lbs-beat, .lbs-sub, .a2-wide, .a2-studio, .pi-cap { text-wrap: pretty; }   /* browsers that support it avoid a lone last word in paragraphs too */
@@ -6773,6 +6779,7 @@
     function runTransition(midCallback) {
       if (isTransitioning) return;
       isTransitioning = true;
+      if (window.DRG_EMBED) try { window.parent.postMessage({ type: 'drg-embed-sfx', kind: 'glitch' }, '*'); } catch (e) {}   // on the David Maxwell site: a glitch sound with the tiles
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) { midCallback(); lbBody.scrollTop = 0; isTransitioning = false; return; }
       const W = lbTransition.offsetWidth || innerWidth, H = lbTransition.offsetHeight || innerHeight;
       const dpr = Math.min(1.5, devicePixelRatio || 1);
@@ -6949,6 +6956,34 @@
       if ((window.DRG_EMBED || PI.fromIndex) && wasOpen && typeof openIndex === 'function') openIndex();   // opened from the index (or embedded): back to it
       if (wasOpen) window.drgEmbedProject && window.drgEmbedProject(false);
     }
+    // LOADING %: while a project video (the opening hero, or a clip being watched) is still buffering, a percentage
+    // counts up in the middle of its box, then fades. The % is how much of the first few seconds is buffered.
+    (() => {
+      const BOX = '.lbs-hero, .lbs-card';
+      const ahead = (v) => { const b = v.buffered, t = v.currentTime; for (let i = 0; i < b.length; i++) if (b.start(i) <= t + .05 && b.end(i) >= t) return b.end(i) - t; return 0; };
+      const watch = (v, delay = 0) => {   // delay: a short stall mid-play only shows the counter if it lasts
+        const box = v.closest(BOX); if (!box || v._pct) return;
+        if (v.readyState >= 3) return;                                   // already able to play: nothing to show
+        let el = box.querySelector(':scope > .ld-pct');
+        if (!el) { el = document.createElement('div'); el.className = 'ld-pct'; el.setAttribute('aria-hidden', 'true'); box.appendChild(el); }
+        let pct = 0, shown = false; el.textContent = '0%';
+        const showT = setTimeout(() => { if (v._pct === iv) { shown = true; el.classList.add('on'); } }, delay);
+        const done = () => { clearInterval(iv); clearTimeout(showT); v._pct = null; if (shown) { el.textContent = '100%'; setTimeout(() => el.classList.remove('on'), 180); } };
+        const iv = setInterval(() => {
+          if (!v.isConnected) { clearInterval(iv); v._pct = null; return; }
+          const need = Math.min(isFinite(v.duration) && v.duration > 0 ? v.duration : 3, 2.5);
+          pct = Math.max(pct, Math.min(99, Math.round(100 * ahead(v) / need)));
+          el.textContent = pct + '%';
+          if (v.readyState >= 3 && (!v.paused || v.autoplay)) done();
+        }, 100);
+        v._pct = iv;
+        ['playing', 'canplaythrough'].forEach(t => v.addEventListener(t, () => { if (v._pct === iv) done(); }, { once: true }));
+      };
+      // hero videos start loading on their own; clips only once they're asked to play (or stall mid-play)
+      document.addEventListener('loadstart', e => { const v = e.target; if (v.tagName === 'VIDEO' && v.autoplay && v.closest('.lbs-hero')) watch(v); }, true);
+      document.addEventListener('play', e => { const v = e.target; if (v.tagName === 'VIDEO' && v.closest(BOX)) watch(v, v.readyState < 2 ? 0 : 450); }, true);
+      document.addEventListener('waiting', e => { const v = e.target; if (v.tagName === 'VIDEO' && v.closest(BOX)) watch(v, 450); }, true);
+    })();
     // embedded on the David Maxwell site: line the hamburger (and the project title beside it) up with the parent's X
     if (window.DRG_EMBED) (() => {
       let row = null;
