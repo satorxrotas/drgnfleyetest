@@ -1515,6 +1515,10 @@
     .lbs-card .lbs-fs-btn { right: calc(1.25rem + 2.75rem + 0.5rem); }
     .lbs-card .lbs-fs-btn.lbs-fs-corner { right: 1.25rem; }   /* no sound button: same distance from the top and the side */
     .lbs-card .lbs-fs-btn svg { width: 16px; height: 16px; }
+    /* expand (and the close under it, which copies its size): small, centred on the sound button's line */
+    .lbs-card .lb-mute-btn.lbs-fs-btn { width: 1.8rem; height: 1.8rem; top: calc(1.25rem + (2.75rem - 1.8rem) / 2); }
+    .lbs-card .lb-mute-btn.lbs-fs-btn.lbs-fs-corner { top: 1.25rem; }
+    .lbs-card .lb-mute-btn.lbs-fs-btn svg { width: 13px !important; height: 13px !important; }
     .lbs-hint {
       left: 50%;
       bottom: calc(4.7rem + 3.6rem + 1rem);
@@ -2466,7 +2470,7 @@
     #gallery-close:hover, #gallery-list-toggle:not(.active):hover { color: #0a0a0a !important; opacity: 0.6; }
     /* the viewer's close: a round button like the expand / sound buttons, sitting under the expand button */
     .lbs-viewer-close { display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,0.6); background: rgba(10,10,10,0.45); }
-    .lbs-viewer-close .px { width: 13px; height: 13px; }
+    .lbs-viewer-close .px { width: 9px; height: 9px; }
     .lbs-viewer-close:hover { color: #e10600 !important; }
 
     /* ── PROJECT INDEX — category tabs, a rolling list of brands, and a preview of the hovered project ── */
