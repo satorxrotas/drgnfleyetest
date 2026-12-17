@@ -7142,7 +7142,7 @@
     function piFrameEl() {
       if (PI.frame) return PI.frame;
       const f = document.createElement('iframe');
-      f.className = 'pi-frame'; f.title = 'Project index'; f.src = 'index_wheel.html?v=5';
+      f.className = 'pi-frame'; f.title = 'Project index'; f.src = 'index_wheel.html?v=6';
       f.addEventListener('load', () => { f.classList.add('ready'); piFrameTell(PI.el.classList.contains('open') ? 'drgi-show' : 'drgi-hide'); if (window.drgRowSync) window.drgRowSync(); });
       PI.el.appendChild(f);
       return (PI.frame = f);
