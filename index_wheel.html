@@ -11,6 +11,8 @@
     /* inside the main site (it shows this page in a frame over itself) the site has already let the visitor in */
     window.DRGI_FRAMED = (function () { try { return window.parent !== window && !!window.parent.DRG_INDEX_FRAME; } catch (e) { return false; } })();
     if (window.DRGI_FRAMED) document.documentElement.classList.add('framed');
+    // inside the DRGNFLEYE embed on the David Maxwell site, that page's own X closes everything, so this one hides
+    try { if (window.DRGI_FRAMED && window.parent.DRG_EMBED) document.documentElement.classList.add('drg-embed'); } catch (e) {}
     try { if (!window.DRGI_FRAMED && localStorage.getItem('drg_pw') !== 'a4e0538005cafbae922cfd8f087931943b08029c39f9d8b8328919cf9e58e758') location.replace('index.html'); } catch (e) {}
   </script>
   <style>
@@ -34,6 +36,7 @@
     .hbtn { position: absolute; top: 2.2rem; z-index: 6; width: 2.4rem; height: 2.4rem; display: flex; align-items: center; justify-content: center; color: #f0ede6; transition: color .2s; }
     .hbtn:hover { color: #e10600; }
     .hbtn.menu { left: 1.4rem; } .hbtn.close { right: 1.4rem; }
+    html.drg-embed .hbtn.close { display: none !important; }
     .hbtn .px-menu { width: 20px; height: 20px; }
 
     /* ── categories: a row over the preview ── */

@@ -2705,7 +2705,7 @@
     html.drg-embed #gallery-hint { display: none !important; }
     html.drg-embed, html.drg-embed body { background: #000; }
     html.drg-embed #pindex .pi-close { display: none !important; }   /* the parent page's X closes it */
-    html.drg-embed #lb-close, html.drg-embed #sidequest .sq-close { display: none !important; }   /* inside a project: the parent page shows its own X + a back-to-index button */
+    html.drg-embed #lb-close, html.drg-embed #lb-list-close, html.drg-embed #gallery-list-close, html.drg-embed #sidequest .sq-close { display: none !important; }   /* inside a project: the parent page shows its own X + a back-to-index button */
   </style>
   <!-- ── TEMPORARY PASSWORD GATE (whole site) · remove this block + #pwgate to open the site to everyone ── -->
   <script>
@@ -5809,7 +5809,7 @@
             <div class="lbs-beat lbs-beat--side lbs-beat--desc">
               <h2 id="lb-title">${titleHTML(d.title)}</h2>
               ${OP.client ? `<div class="lbs-client">${OP.client}</div>` : ''}
-              ${OP.roles ? `<div class="lbs-role"><span class="lbs-role-k">Role::</span><span class="lbs-role-v">${OP.roles}</span></div>` : ''}
+              ${OP.roles ? `<div class="lbs-role"><span class="lbs-role-k">Role ::</span><span class="lbs-role-v">${OP.roles}</span></div>` : ''}
               ${P.desc.length ? `<span class="lbs-ov-label">Overview</span><div class="lbs-ov">${P.desc[0]}</div>` : ''}
               ${OP.credits.length ? `<div class="lbs-credits">${OP.credits.join('<br>')}</div>` : ''}
               <button class="lbs-down" type="button" aria-label="Scroll down"><span aria-hidden="true"></span></button>
@@ -7100,7 +7100,7 @@
     function piFrameEl() {
       if (PI.frame) return PI.frame;
       const f = document.createElement('iframe');
-      f.className = 'pi-frame'; f.title = 'Project index'; f.src = 'index_wheel.html';
+      f.className = 'pi-frame'; f.title = 'Project index'; f.src = 'index_wheel.html?v=2';
       f.addEventListener('load', () => { f.classList.add('ready'); piFrameTell(PI.el.classList.contains('open') ? 'drgi-show' : 'drgi-hide'); });
       PI.el.appendChild(f);
       return (PI.frame = f);
