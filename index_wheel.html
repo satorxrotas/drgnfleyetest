@@ -99,6 +99,9 @@
       .pv { left: 6vw; right: auto; width: 88vw; transform: none; }
       .ptitle { font-size: .7rem; margin-bottom: .7em; }
       .prev { aspect-ratio: 16 / 9; border-radius: 14px; }
+      /* wide 2.2:1 stills: the whole image, no cropped edges; a soft blur of it fills the bands above and below */
+      .prev img.wide { object-fit: contain; }
+      .prev::before { content: ''; position: absolute; inset: -24px; background: var(--pbg, none) center / cover; filter: blur(18px) brightness(.45); transition: opacity .45s; }
       .pv { top: calc(13.5svh + 4.2rem); }   /* clear space between the filters and the title */
       @media (max-height: 760px) { .tabs { top: 10svh; left: 11vw; right: 11vw; } .pv { top: calc(10svh + 3.7rem); left: 11vw; width: 78vw; } .plist { left: 11vw !important; width: 78vw !important; } }
       .hint { bottom: auto; font-size: min(.5rem, 2.15vw); letter-spacing: .08em; z-index: 6; }   /* small enough to sit inside the dial without touching its track */
@@ -358,7 +361,11 @@ function select(i) {
   $('.ptitle').textContent = shortTitle(LIST[i][0]);
   const k = LIST[i][0];
   const next = W.imgs[W.flip ^= 1], prev = W.imgs[W.flip ^ 1];
-  next.onload = () => { next.classList.add('is-on'); prev.classList.remove('is-on'); };
+  next.onload = () => {
+    const wide = next.naturalWidth / next.naturalHeight > 2;   // the 2.2:1 stills: shown whole on phones (see .prev img.wide)
+    next.classList.toggle('wide', wide); W.prev.style.setProperty('--pbg', wide ? `url("${next.src}")` : 'none');
+    next.classList.add('is-on'); prev.classList.remove('is-on');
+  };
   next.classList.remove('is-on'); next.src = prevImg(k);
   if (next.complete && next.naturalWidth) next.onload();
   video(k);
