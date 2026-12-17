@@ -348,6 +348,9 @@ function video(k) {
   }, 260);
 }
 function select(i) {
+  if (W.cur != null && i !== W.cur && window.DRGI_FRAMED) {   // landed on another project: a switch click (played by the David Maxwell page)
+    const t = performance.now(); if (t - (W.tickT || 0) > 70) { W.tickT = t; toParent({ type: 'drgi-tick' }); }
+  }
   W.cur = i;
   W.cards.forEach((c, j) => c.setAttribute('aria-selected', j === i ? 'true' : 'false'));
   W.lbls.forEach((l, j) => l.classList.toggle('is-cur', j === i));

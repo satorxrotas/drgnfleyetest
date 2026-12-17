@@ -7146,7 +7146,7 @@
     function piFrameEl() {
       if (PI.frame) return PI.frame;
       const f = document.createElement('iframe');
-      f.className = 'pi-frame'; f.title = 'Project index'; f.src = 'index_wheel.html?v=6';
+      f.className = 'pi-frame'; f.title = 'Project index'; f.src = 'index_wheel.html?v=7';
       f.addEventListener('load', () => { f.classList.add('ready'); piFrameTell(PI.el.classList.contains('open') ? 'drgi-show' : 'drgi-hide'); if (window.drgRowSync) window.drgRowSync(); });
       PI.el.appendChild(f);
       return (PI.frame = f);
@@ -7172,6 +7172,7 @@
     window.addEventListener('message', e => {
       if (e.origin !== location.origin || !PI.frame || e.source !== PI.frame.contentWindow || !e.data) return;
       if (e.data.type === 'drgi-open') piOpenProject(+e.data.p);
+      else if (e.data.type === 'drgi-tick') { if (window.DRG_EMBED) try { window.parent.postMessage({ type: 'drg-embed-tick' }, '*'); } catch (err) {} }   // the index stepped to another project
       else if (e.data.type === 'drgi-close') {
         PI.fromIndex = false;
         if (e.data.home && !window.DRG_EMBED && lightbox.classList.contains('open')) { closeIndex(); closeLightbox(); }
