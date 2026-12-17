@@ -143,7 +143,7 @@ const CAPTION = {"13": "Warner Records x Alex Isley :: “When The City Sleeps�
 // "Warner Records x Alex Isley :: …" → "WARNER RECORDS :: ALEX ISLEY"; captions without an "x" stay whole
 const shortTitle = k => { const c = (CAPTION[k] || '').replace(/[“”]/g, ''), head = c.split(' :: ')[0], x = head.indexOf(' x ');
   return x > 0 ? head.slice(0, x) + ' :: ' + head.slice(x + 3) : c; };
-const ARCHIVED = new Set([6, 17]);
+const ARCHIVED = new Set([]);   // no projects are locked any more
 const PREV_VER = { 15: '_02', 18: '_v2' };
 const prevImg = k => `index_prev_${String(k).padStart(2, '0')}${PREV_VER[k] || ''}.jpg`;
 const PREV_VIDEO = new Set([1, 3, 4, 5, 9, 10, 11, 12, 13, 15, 18]);
