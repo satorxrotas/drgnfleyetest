@@ -1516,8 +1516,8 @@
     .lbs-card .lbs-fs-btn.lbs-fs-corner { right: 1.25rem; }   /* no sound button: same distance from the top and the side */
     .lbs-card .lbs-fs-btn svg { width: 16px; height: 16px; }
     /* expand (and the close under it, which copies its size): small, centred on the sound button's line */
-    .lbs-card .lb-mute-btn.lbs-fs-btn { width: 1.8rem; height: 1.8rem; top: calc(1.25rem + (2.75rem - 1.8rem) / 2); }
-    .lbs-card .lb-mute-btn.lbs-fs-btn.lbs-fs-corner { top: 1.25rem; }
+    .lbs-card .lb-mute-btn.lbs-fs-btn, .lbs-card .lb-mute-btn.lbs-fs-btn.lbs-fs-corner { width: 1.8rem; height: 1.8rem; top: 1.25rem; right: 1.25rem; }   /* expand: top-right corner (the close sits under it) */
+    .lbs-card .lb-mute-btn:not(.lbs-fs-btn) { right: auto; left: 1.25rem; }   /* sound: top-left corner */
     .lbs-card .lb-mute-btn.lbs-fs-btn svg { width: 13px !important; height: 13px !important; }
     .lbs-hint {
       left: 50%;
