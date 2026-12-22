@@ -91,7 +91,7 @@
 
     /* ── phones: preview on top, the wheel becomes a dial along the bottom ── */
     @media (max-width: 750px) {
-      #logo { top: 1.6rem; } #logo img { height: 22px; }
+      #logo { top: 2.45rem; transform: translate(-50%, -50%); } #logo img { height: auto; width: 180px; }   /* same size as the main site's logo on phones */
       .hbtn { top: 1.25rem; } .hbtn.menu { left: .6rem; } .hbtn.close { right: .6rem; }
       /* one column edge for everything: filters, title, preview and list all share the same left / right */
       .tabs { top: 13.5svh; left: 6vw; right: 6vw; }
@@ -433,7 +433,24 @@ addEventListener('keydown', e => {
   else if (e.key === 'Enter') { e.preventDefault(); openProject(LIST[W.cur][0]); }
   else if (e.key === 'Escape') closeIndex();
 });
-addEventListener('resize', () => { measure(); kick(); });
+// header icons line up with the filter row: the X's artwork ends where BRANDS ends, and on phones the menu's
+// artwork starts where ALL starts (on desktop ALL sits by the wheel, so the menu keeps its corner)
+function alignHeader() {
+  const tabs = [...document.querySelectorAll('.tabs .tab')], menu = document.querySelector('.hbtn.menu'), close = document.querySelector('.hbtn.close');
+  if (!tabs.length) return;
+  const txt = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+  const art = el => (el.querySelector('i, svg, .px') || el).getBoundingClientRect();
+  if (close && close.offsetParent) {
+    close.style.right = ''; const b = close.getBoundingClientRect(), k = art(close), end = txt(tabs[tabs.length - 1]).right;
+    close.style.right = (innerWidth - end - (b.right - k.right)) + 'px';
+  }
+  if (menu) {
+    menu.style.left = '';
+    if (innerWidth <= 750) { const b = menu.getBoundingClientRect(), k = art(menu); menu.style.left = (txt(tabs[0]).left - (k.left - b.left)) + 'px'; }
+  }
+}
+addEventListener('resize', () => { measure(); kick(); alignHeader(); });
+alignHeader(); if (document.fonts) document.fonts.ready.then(alignHeader);
 // in the site's frame: hidden → everything pauses; shown again → re-measure and play what's on screen
 addEventListener('message', e => {
   if (!window.DRGI_FRAMED || e.source !== window.parent || !e.data) return;
